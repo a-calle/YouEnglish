@@ -166,6 +166,7 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0}
 
   <section class="free" id="freeBox" hidden>
     <h2>Vídeo sin preparar</h2>
+    <p id="freeErr" style="color:#FF8A80" hidden></p>
     <p>Puedes verlo aquí, pero este vídeo todavía no tiene subtítulos tocables, pausas ni quiz.</p>
     <p>En la app completa, al pegar un enlace una IA generaría todo eso automáticamente. En esta demo solo lo tienen los vídeos del menú.</p>
     <button class="btn ghost qbtn" id="freeBack">Ver los vídeos preparados</button>
@@ -206,6 +207,8 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0}
 </section>
 
 <script>
+// Dirección del servidor que prepara vídeos con IA. Vacía = función desactivada.
+const API_URL = '';
 const CATALOG = [
   { id: 'london', yt: '-cDPA64l5LM', title: 'Un día en Londres', topic: 'Viajes', level: 'B1-B2', dur: '2:40', info: '19 pausas · quiz de 10 preguntas' },
   { id: 'cafe', yt: 'YucJm9jrmG0', title: 'En la cafetería', topic: 'Diálogo cotidiano', level: 'A2', dur: '1:32', info: '9 pausas · quiz de 8 preguntas' }
@@ -299,6 +302,16 @@ async function openVideo(id) {
     v.id = id; v.title = c.title; v.meta = c.topic + ' · Nivel ' + c.level + ' · ' + c.dur;
   } else if (/^yt-[A-Za-z0-9_-]{11}$/.test(id)) {
     v = { id, yt: id.slice(3), title: 'Tu vídeo', meta: 'Sin subtítulos interactivos', lines: [], dict: {}, points: [], quiz: [], free: true };
+    if (API_URL) {
+      const msg = $('pasteMsg'); msg.className = ''; msg.textContent = 'Preparando el vídeo con IA… puede tardar hasta un minuto.';
+      try {
+        const r = await fetch(API_URL + '/api/prepare?v=' + v.yt); const j = await r.json();
+        if (r.ok && j.lines && j.lines.length) v = Object.assign(j, { id, title: j.title || 'Tu vídeo', meta: 'Preparado con IA · puede contener errores' });
+        else v.err = j.message || 'No se ha podido preparar este vídeo.';
+      } catch (e) { v.err = 'No se ha podido contactar con el servidor.'; }
+      msg.textContent = 'Pega otro enlace cuando quieras.';
+      if (location.hash.slice(1) !== id) return;
+    }
   } else { location.hash = 'home'; return; }
   V = v;
   Object.assign(st, { line: 0, word: null, point: null, mode: 'word', done: {} });
@@ -306,13 +319,14 @@ async function openVideo(id) {
   $('vTitle').textContent = v.title; $('vMeta').textContent = v.meta;
   const free = !!v.free;
   $('subBox').hidden = free; $('listBox').hidden = free; $('freeBox').hidden = !free; $('quizTop').hidden = free; $('countBox').hidden = free;
+  $('freeErr').textContent = v.err || ''; $('freeErr').hidden = !v.err;
   $('home').hidden = true; $('quiz').hidden = true; $('watch').hidden = false;
   window.scrollTo(0, 0);
   if (!free) {
     buildRows();
     const cr = $('credit'); cr.textContent = 'Vídeo: «' + v.credit.title + '», del canal ';
     const a = el('a', '', v.credit.channel); a.href = 'https://www.youtube.com/watch?v=' + v.yt; cr.appendChild(a);
-    cr.appendChild(document.createTextNode(', con licencia Creative Commons Atribución. Reproducido con el reproductor oficial de YouTube. Los tiempos de los subtítulos son aproximados.'));
+    cr.appendChild(document.createTextNode(v.generated ? '. Reproducido con el reproductor oficial de YouTube. Subtítulos, fichas y quiz generados con IA: pueden contener errores.' : ', con licencia Creative Commons Atribución. Reproducido con el reproductor oficial de YouTube. Los tiempos de los subtítulos son aproximados.'));
     render();
   }
   loadYT();
