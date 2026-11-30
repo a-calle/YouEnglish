@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Inglés con vídeo: subtítulos tocables</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--bg:#0F1115;--surf:#1A1D24;--surf2:#1F232B;--chip:#2B303A;--line:#343944;--text:#F2F3F5;--soft:#C5CAD3;--muted:#9AA1AD;--accent:#FFC83D;--on:#1A1300}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:transparent}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.stick{position:sticky;top:0;z-index:2;background:var(--bg)}
+.top{display:flex;align-items:center;gap:8px;padding:8px 16px}
+.top h1{margin:0;font:700 17px 'Space Grotesk',sans-serif}
+.top p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.count{margin-left:auto;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:var(--surf);font-size:13px;font-weight:600;white-space:nowrap}
+.count span{color:var(--muted);font-weight:500}
+.video{position:relative;aspect-ratio:16/9;width:100%;background:#000}
+.video iframe,.video #player{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sub{padding:12px 16px 10px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--surf)}
+.hint{font-size:12px;color:var(--muted)}
+.words{display:flex;flex-wrap:wrap;gap:2px 0;min-height:92px;align-content:flex-start;font:500 21px 'Space Grotesk',sans-serif}
+.w{min-height:44px;padding:4px 6px;border-radius:10px;font:inherit}
+.w.saved{box-shadow:inset 0 -3px 0 var(--accent)}
+.w.on{background:var(--accent);color:var(--on);box-shadow:none}
+.es{font-size:15px;color:var(--muted);padding:0 6px;min-height:20px}
+.ctrl{display:flex;gap:8px;padding-top:4px}
+.btn{flex:1;height:44px;border-radius:12px;font-size:14px;font-weight:600}
+.ghost{border:1px solid var(--line)}
+.fill{background:var(--accent);color:var(--on)}
+.list{flex:1;padding:8px 16px 120px;display:flex;flex-direction:column;gap:4px}
+.list h2{margin:0;padding:4px 0;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.row{min-height:48px;display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:12px;text-align:left;font-size:14px;color:var(--soft)}
+.row.on{background:var(--surf2);color:var(--text)}
+.row time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.credit{font-size:12px;color:var(--muted);padding:12px 4px 0;line-height:1.5}
+.credit a{color:var(--soft)}
+.sheet{position:fixed;z-index:3;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:480px;padding:20px 20px 24px;border-radius:24px 24px 0 0;background:var(--surf2);box-shadow:0 -12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px}
+.head{display:flex;align-items:flex-start;gap:12px}
+.head>div{flex:1;min-width:0}
+.big{font:700 30px 'Space Grotesk',sans-serif}
+.ipa{font-size:14px;color:var(--muted);margin-top:4px}
+.tr{font-size:20px;font-weight:600;color:var(--accent)}
+.note{font-size:14px;line-height:1.45;color:var(--soft)}
+.round{width:44px;height:44px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center}
+.sheet .btn{flex:none;height:50px;font-size:16px}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="stick">
+    <header class="top">
+      <div><h1>En la cafetería</h1><p>Nivel A2 · 1 min 32 s</p></div>
+      <div class="count" aria-live="polite">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFC83D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
+        <b id="count">0</b><span>guardadas</span>
+      </div>
+    </header>
+    <section class="video" aria-label="Vídeo"><div id="player"></div></section>
+    <section class="sub">
+      <div class="hint">Toca una palabra: el vídeo se pausa y ves qué significa</div>
+      <div class="words" id="words"></div>
+      <div class="es" id="es"></div>
+      <div class="ctrl">
+        <button class="btn ghost" id="repeat">Repetir frase</button>
+        <button class="btn fill" id="practice">Practicar palabras</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="list">
+    <h2>TRANSCRIPCIÓN</h2>
+    <div id="rows" style="display:flex;flex-direction:column;gap:4px"></div>
+    <p class="credit">Vídeo: «02 At the Coffee Shop | English Conversation A2», del canal <a href="https://www.youtube.com/watch?v=YucJm9jrmG0">Learn English Day by Day</a>, con licencia Creative Commons Atribución. Reproducido con el reproductor oficial de YouTube. Los tiempos de los subtítulos son aproximados.</p>
+  </section>
+
+  <aside class="sheet" id="sheet" hidden aria-live="polite">
+    <div class="head">
+      <div><div class="big" id="sWord"></div><div class="ipa" id="sIpa"></div></div>
+      <button class="round" id="sSay" aria-label="Escuchar la palabra"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
+      <button class="round" id="sClose" aria-label="Cerrar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="tr" id="sEs"></div>
+    <div class="note" id="sNote"></div>
+    <button class="btn fill" id="sMain"></button>
+  </aside>
+</main>
+
+<script>
+const VIDEO_ID = 'YucJm9jrmG0';
+const LINES = [
+  [6.0, 'Good afternoon. Welcome to Cozy Cafe.', 'Buenas tardes. Bienvenida a Cozy Cafe.'],
+  [8.5, 'What can I get for you today?', '¿Qué le pongo hoy?'],
+  [12.0, "Hi, I'm not sure yet.", 'Hola, todavía no estoy segura.'],
+  [14.5, 'Can I take a look at the menu first?', '¿Puedo echar un vistazo a la carta primero?'],
+  [19.0, 'Of course. Here you go.', 'Por supuesto. Aquí tiene.'],
+  [21.5, 'We have hot and iced coffee, tea, and fresh juice.', 'Tenemos café caliente y con hielo, té y zumo natural.'],
+  [27.0, 'Thanks. What do you recommend?', 'Gracias. ¿Qué me recomienda?'],
+  [31.0, 'Our caramel latte is very popular.', 'Nuestro latte de caramelo gusta mucho.'],
+  [34.0, "It's sweet and creamy.", 'Es dulce y cremoso.'],
+  [36.0, "That sounds nice. I'll have one caramel latte, please.", 'Suena bien. Tomaré un latte de caramelo, por favor.'],
+  [40.5, 'Hot or iced?', '¿Caliente o con hielo?'],
+  [42.0, "Iced, please. It's a bit hot today.", 'Con hielo, por favor. Hoy hace un poco de calor.'],
+  [46.0, 'Good choice. Would you like anything to eat with that?', 'Buena elección. ¿Quiere algo de comer para acompañar?'],
+  [50.5, 'Hmm. What kind of cakes do you have?', 'Mmm. ¿Qué tipo de tartas tienen?'],
+  [55.0, 'We have chocolate cake, banana bread, and blueberry muffins.', 'Tenemos tarta de chocolate, bizcocho de plátano y magdalenas de arándanos.'],
+  [60.0, "I'll take a slice of banana bread.", 'Me llevo una porción de bizcocho de plátano.'],
+  [63.0, 'Great. For here or to go?', 'Genial. ¿Para tomar aquí o para llevar?'],
+  [66.0, "I'll eat here.", 'Comeré aquí.'],
+  [68.0, 'Perfect. Your total is $7.25.', 'Perfecto. El total son 7,25 dólares.'],
+  [73.0, 'Here you are.', 'Aquí tiene.'],
+  [75.0, 'Thank you. Your order will be ready in a few minutes.', 'Gracias. Su pedido estará listo en unos minutos.'],
+  [79.5, 'Please take a seat.', 'Tome asiento, por favor.'],
+  [81.5, 'Thanks a lot.', 'Muchas gracias.'],
+  [84.0, 'It smells really good in here.', 'Huele muy bien aquí dentro.'],
+  [87.0, 'Yes, we bake everything fresh every morning.', 'Sí, lo horneamos todo cada mañana.']
+];
+const DICT = {
+  'good': ['/ɡʊd/', 'bueno, buen'], 'afternoon': ['/ˌæftərˈnuːn/', 'tarde', '"Good afternoon" se dice desde el mediodía hasta las 6 más o menos.'],
+  'welcome': ['/ˈwelkəm/', 'bienvenido'], 'to': ['/tuː/', 'a, para', '"To go" junto significa "para llevar".'],
+  'cozy': ['/ˈkoʊzi/', 'acogedor'], 'cafe': ['/kæˈfeɪ/', 'cafetería', 'Falso amigo: el café que se bebe es "coffee".'],
+  'what': ['/wʌt/', 'qué'], 'can': ['/kæn/', 'poder', '"Can I…?" es la forma habitual de pedir algo.'],
+  'i': ['/aɪ/', 'yo', 'Siempre se escribe en mayúscula.'], 'get': ['/ɡet/', 'conseguir, traer', '"What can I get for you?" = "¿Qué le pongo?".'],
+  'for': ['/fɔːr/', 'para, por'], 'you': ['/juː/', 'tú, usted', 'Sirve igual para trato formal e informal.'],
+  'today': ['/təˈdeɪ/', 'hoy'], 'hi': ['/haɪ/', 'hola'], "i'm": ['/aɪm/', 'yo soy, yo estoy', 'Contracción de "I am".'],
+  'not': ['/nɑːt/', 'no'], 'sure': ['/ʃʊr/', 'seguro', 'Se pronuncia con "sh", no con "s".'], 'yet': ['/jet/', 'todavía', 'Va al final en frases negativas.'],
+  'take': ['/teɪk/', 'tomar, coger', '"Take a look" = echar un vistazo. "Take a seat" = sentarse.'], 'a': ['/ə/', 'un, una'],
+  'look': ['/lʊk/', 'mirada, mirar'], 'at': ['/æt/', 'a, en'], 'the': ['/ðə/', 'el, la, los, las'],
+  'menu': ['/ˈmenjuː/', 'carta', 'En inglés es la carta entera, no el "menú del día".'], 'first': ['/fɜːrst/', 'primero'],
+  'of': ['/əv/', 'de', 'La "f" suena como "v".'], 'course': ['/kɔːrs/', 'curso', '"Of course" = por supuesto.'],
+  'here': ['/hɪr/', 'aquí', '"Here you go" y "Here you are" = "Aquí tiene".'], 'go': ['/ɡoʊ/', 'ir', '"To go" = para llevar.'],
+  'we': ['/wiː/', 'nosotros'], 'have': ['/hæv/', 'tener', '"I\'ll have…" es la forma natural de pedir: "tomaré…".'],
+  'hot': ['/hɑːt/', 'caliente; caluroso'], 'and': ['/ænd/', 'y'], 'iced': ['/aɪst/', 'con hielo', 'La "d" final suena como "t".'],
+  'coffee': ['/ˈkɔːfi/', 'café', 'El acento va en la primera sílaba.'], 'tea': ['/tiː/', 'té'], 'fresh': ['/freʃ/', 'fresco, recién hecho'],
+  'juice': ['/dʒuːs/', 'zumo'], 'thanks': ['/θæŋks/', 'gracias', 'La "th" se pronuncia con la lengua entre los dientes.'],
+  'do': ['/duː/', 'hacer; auxiliar de pregunta', 'Aquí no se traduce: solo marca que es una pregunta.'],
+  'recommend': ['/ˌrekəˈmend/', 'recomendar', 'Se escribe con una "c" y doble "m".'], 'our': ['/ˈaʊər/', 'nuestro'],
+  'caramel': ['/ˈkærəməl/', 'caramelo'], 'latte': ['/ˈlɑːteɪ/', 'café con leche'], 'is': ['/ɪz/', 'es, está'], 'very': ['/ˈveri/', 'muy'],
+  'popular': ['/ˈpɑːpjələr/', 'popular', 'El acento va en la primera sílaba.'], "it's": ['/ɪts/', 'es, está', 'Contracción de "it is". Para el tiempo: "it\'s hot" = hace calor.'],
+  'sweet': ['/swiːt/', 'dulce'], 'creamy': ['/ˈkriːmi/', 'cremoso'], 'that': ['/ðæt/', 'eso'],
+  'sounds': ['/saʊndz/', 'suena', '"That sounds nice" = "suena bien".'], 'nice': ['/naɪs/', 'agradable, bien'],
+  "i'll": ['/aɪl/', 'yo (futuro)', 'Contracción de "I will". Se usa al decidir algo en el momento.'], 'one': ['/wʌn/', 'uno'],
+  'please': ['/pliːz/', 'por favor', 'Se usa mucho más que en español.'], 'or': ['/ɔːr/', 'o'], 'bit': ['/bɪt/', 'poco', '"A bit" = un poco.'],
+  'choice': ['/tʃɔɪs/', 'elección'], 'would': ['/wʊd/', 'auxiliar condicional', 'La "l" es muda. "Would you like…?" = "¿Quiere…?".'],
+  'like': ['/laɪk/', 'gustar', 'Con "would" pasa a significar "querer".'], 'anything': ['/ˈeniθɪŋ/', 'algo, cualquier cosa'],
+  'eat': ['/iːt/', 'comer'], 'with': ['/wɪð/', 'con'], 'hmm': ['/hm/', 'mmm'], 'kind': ['/kaɪnd/', 'tipo, clase', '"What kind of…?" = "¿Qué tipo de…?".'],
+  'cakes': ['/keɪks/', 'tartas, pasteles'], 'chocolate': ['/ˈtʃɔːklət/', 'chocolate', 'Solo dos sílabas: "chok-let".'], 'cake': ['/keɪk/', 'tarta, pastel'],
+  'banana': ['/bəˈnænə/', 'plátano'], 'bread': ['/bred/', 'pan', '"Banana bread" es un bizcocho de plátano.'], 'blueberry': ['/ˈbluːberi/', 'arándano'],
+  'muffins': ['/ˈmʌfɪnz/', 'magdalenas'], 'slice': ['/slaɪs/', 'porción, rebanada'], 'great': ['/ɡreɪt/', 'genial'],
+  'perfect': ['/ˈpɜːrfɪkt/', 'perfecto'], 'your': ['/jɔːr/', 'tu, su'], 'total': ['/ˈtoʊtl/', 'total'],
+  '$7.25': ['seven twenty-five', '7,25 dólares', 'Los precios se leen sin decir "dollars": "seven twenty-five".'], 'are': ['/ɑːr/', 'eres, estás, son'],
+  'thank': ['/θæŋk/', 'agradecer', '"Thank you" = gracias.'], 'order': ['/ˈɔːrdər/', 'pedido'], 'will': ['/wɪl/', 'auxiliar de futuro'],
+  'be': ['/biː/', 'ser, estar'], 'ready': ['/ˈredi/', 'listo'], 'in': ['/ɪn/', 'en, dentro de'], 'few': ['/fjuː/', 'pocos', '"A few" = unos cuantos.'],
+  'minutes': ['/ˈmɪnɪts/', 'minutos', 'Se pronuncia "mí-nits".'], 'seat': ['/siːt/', 'asiento'], 'lot': ['/lɑːt/', 'mucho', '"Thanks a lot" = muchas gracias.'],
+  'smells': ['/smelz/', 'huele'], 'really': ['/ˈriːəli/', 'realmente, muy'], 'yes': ['/jes/', 'sí'], 'bake': ['/beɪk/', 'hornear'],
+  'everything': ['/ˈevriθɪŋ/', 'todo'], 'every': ['/ˈevri/', 'cada'], 'morning': ['/ˈmɔːrnɪŋ/', 'mañana']
+};
+const $ = (id) => document.getElementById(id);
+const key = (t) => t.toLowerCase().replace(/[,?!]/g, '').replace(/\.$/, '');
+const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const st = { line: 0, word: null, saved: {}, mode: 'word', quiz: [], qi: 0, shown: false };
+try { st.saved = JSON.parse(localStorage.getItem('saved-words-v2') || '{}') || {}; } catch (e) {}
+const persist = () => { try { localStorage.setItem('saved-words-v2', JSON.stringify(st.saved)); } catch (e) {} };
+const savedKeys = () => Object.keys(st.saved).filter((k) => st.saved[k] && DICT[k]);
+function say(text) {
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+let player = null, ready = false;
+const pause = () => { try { if (ready) player.pauseVideo(); } catch (e) {} };
+const seek = (i, play) => { st.line = i; st.word = null; st.mode = 'word'; try { if (ready) { player.seekTo(LINES[i][0], true); if (play) player.playVideo(); } } catch (e) {} render(true); };
+
+function buildRows() {
+  const rows = $('rows');
+  LINES.forEach((l, i) => {
+    const r = el('button', 'row'); r.id = 'row' + i;
+    r.appendChild(el('time', '', fmt(l[0]))); r.appendChild(el('span', '', l[1]));
+    r.onclick = () => seek(i, true);
+    rows.appendChild(r);
+  });
+}
+function render(scroll) {
+  const cur = LINES[st.line];
+  const words = $('words'); words.textContent = '';
+  cur[1].split(' ').forEach((t) => {
+    const k = key(t);
+    const b = el('button', 'w' + (st.saved[k] ? ' saved' : '') + (st.mode === 'word' && st.word === k ? ' on' : ''), t);
+    b.onclick = () => { pause(); st.mode = 'word'; st.word = st.word === k ? null : k; render(); };
+    words.appendChild(b);
+  });
+  $('es').textContent = cur[2];
+  $('count').textContent = savedKeys().length;
+  LINES.forEach((l, i) => { $('row' + i).className = 'row' + (i === st.line ? ' on' : ''); });
+  if (scroll) { try { $('row' + st.line).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }
+  renderSheet();
+}
+function renderSheet() {
+  const sheet = $('sheet'), main = $('sMain');
+  if (st.mode === 'quiz') {
+    sheet.hidden = false;
+    if (!st.quiz.length) {
+      $('sWord').textContent = 'Sin palabras'; $('sIpa').textContent = ''; $('sEs').textContent = '';
+      $('sNote').textContent = 'Guarda alguna palabra tocándola en el subtítulo y vuelve aquí para repasarla.';
+      $('sSay').hidden = true; main.textContent = 'Entendido'; main.className = 'btn fill'; return;
+    }
+    const k = st.quiz[st.qi], d = DICT[k];
+    $('sSay').hidden = false;
+    $('sWord').textContent = k; $('sIpa').textContent = 'Palabra ' + (st.qi + 1) + ' de ' + st.quiz.length;
+    $('sEs').textContent = st.shown ? d[1] : '¿Qué significa?';
+    $('sNote').textContent = st.shown ? (d[2] || '') : '';
+    main.textContent = st.shown ? (st.qi + 1 < st.quiz.length ? 'Siguiente' : 'Terminar') : 'Ver traducción';
+    main.className = 'btn fill'; return;
+  }
+  const d = st.word && DICT[st.word];
+  sheet.hidden = !d;
+  if (!d) return;
+  $('sSay').hidden = false;
+  $('sWord').textContent = st.word; $('sIpa').textContent = d[0];
+  $('sEs').textContent = d[1]; $('sNote').textContent = d[2] || '';
+  const s = !!st.saved[st.word];
+  main.textContent = s ? 'Guardada · quitar' : 'Guardar palabra';
+  main.className = 'btn ' + (s ? 'ghost' : 'fill');
+}
+
+$('repeat').onclick = () => seek(st.line, true);
+$('sSay').onclick = () => say(st.mode === 'quiz' ? st.quiz[st.qi] : st.word);
+$('sClose').onclick = () => { st.word = null; st.mode = 'word'; render(); };
+$('practice').onclick = () => { pause(); st.mode = 'quiz'; st.word = null; st.quiz = savedKeys(); st.qi = 0; st.shown = false; render(); };
+$('sMain').onclick = () => {
+  if (st.mode === 'quiz') {
+    if (!st.quiz.length) st.mode = 'word';
+    else if (!st.shown) st.shown = true;
+    else if (st.qi + 1 < st.quiz.length) { st.qi++; st.shown = false; }
+    else st.mode = 'word';
+    render(); return;
+  }
+  st.saved[st.word] = !st.saved[st.word]; persist(); render();
+};
+
+function tick() {
+  if (!ready || st.word || st.mode === 'quiz') return;
+  let t = 0;
+  try { if (player.getPlayerState() !== 1) return; t = player.getCurrentTime(); } catch (e) { return; }
+  let i = 0;
+  for (let j = 0; j < LINES.length; j++) if (t >= LINES[j][0] - 0.2) i = j;
+  if (i !== st.line) { st.line = i; render(true); }
+}
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player('player', {
+    videoId: VIDEO_ID,
+    playerVars: { playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 0 },
+    events: { onReady: () => { ready = true; } }
+  });
+};
+buildRows(); render();
+setInterval(tick, 200);
+const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
+</script>
+</body>
+</html>
