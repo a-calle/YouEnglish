@@ -1,0 +1,8 @@
+name = "youenglish-api"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+ALLOWED_ORIGIN = "https://a-calle.github.io"
+MAX_SECONDS = "360"
