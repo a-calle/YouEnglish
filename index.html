@@ -4,108 +4,177 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Inglés con vídeo: subtítulos tocables</title>
+<title>YouEnglish: aprende inglés con vídeos reales</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 :root{--bg:#0F1115;--surf:#1A1D24;--surf2:#1F232B;--chip:#2B303A;--line:#343944;--text:#F2F3F5;--soft:#C5CAD3;--muted:#9AA1AD;--accent:#FFC83D;--on:#1A1300}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
-button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:transparent}
-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;border:0;background:transparent}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0}
+.wrap{max-width:480px;margin:0 auto}
+.btn{flex:1;height:44px;border-radius:12px;font-size:13px;font-weight:600;padding:0 6px}
+.ghost{border:1px solid var(--line)}
+.fill{background:var(--accent);color:var(--on)}
+.round{flex:none;width:44px;height:44px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center}
+
+/* Menú */
+.home{padding:20px 16px 40px;display:flex;flex-direction:column;gap:20px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font-size:26px;font-weight:700}
+.brand h1 span{color:var(--accent)}
+.brand p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.brand .btn{flex:none;margin-left:auto;padding:0 14px}
+.paste{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:16px;background:var(--surf)}
+.paste label{font-size:14px;font-weight:600}
+.paste .rowf{display:flex;gap:8px}
+.paste input{flex:1;min-width:0;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:15px}
+.paste .btn{flex:none;height:48px;padding:0 18px;font-size:15px}
+.paste small{font-size:12px;line-height:1.45;color:var(--muted)}
+.paste .err{color:#FF8A80}
+.sec{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.cards{display:flex;flex-direction:column;gap:12px}
+.card{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--surf);text-align:left;width:100%}
+.card img{flex:none;width:128px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#000}
+.card h3{font-size:16px;font-weight:700}
+.card p{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+.card b{display:inline-block;margin-top:6px;font-size:11px;font-weight:600;color:var(--accent)}
+.soon{font-size:13px;line-height:1.5;color:var(--muted)}
+
+/* Reproductor */
+.app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .stick{position:sticky;top:0;z-index:2;background:var(--bg)}
-.top{display:flex;align-items:center;gap:8px;padding:8px 16px}
-.top h1{margin:0;font:700 17px 'Space Grotesk',sans-serif}
-.top p{margin:2px 0 0;font-size:12px;color:var(--muted)}
-.count{margin-left:auto;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:var(--surf);font-size:13px;font-weight:600;white-space:nowrap}
-.count span{color:var(--muted);font-weight:500}
+.top{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 4px}
+.top .back{background:transparent}
+.top .ttl{flex:1;min-width:0}
+.top h1{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top p{margin:2px 0 0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{flex:none;height:36px;min-width:44px;padding:0 14px;border-radius:18px;font-size:13px;font-weight:600}
+.count{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;background:var(--surf);font-size:13px;font-weight:600}
 .video{position:relative;aspect-ratio:16/9;width:100%;background:#000}
 .video iframe,.video #player{position:absolute;inset:0;width:100%;height:100%;border:0}
-.sub{padding:12px 16px 10px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--surf)}
-.hint{font-size:12px;color:var(--muted)}
+.sub{padding:10px 16px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--surf)}
+.hintrow{display:flex;align-items:center;gap:8px}
+.hint{flex:1;font-size:12px;color:var(--muted)}
+.tog{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
 .words{display:flex;flex-wrap:wrap;gap:2px 0;min-height:92px;align-content:flex-start;font:500 21px 'Space Grotesk',sans-serif}
 .w{min-height:44px;padding:4px 6px;border-radius:10px;font:inherit}
 .w.saved{box-shadow:inset 0 -3px 0 var(--accent)}
-.w.on{background:var(--accent);color:var(--on);box-shadow:none}
-.hintrow{display:flex;align-items:center;gap:8px}
-.hintrow .hint{flex:1}
-.tog{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
-.chip{align-self:flex-start;min-height:44px;padding:0 14px;margin-left:6px;border:1px solid;border-radius:22px;font-size:13px;font-weight:600;text-align:left}
-.dot{flex:none;width:8px;height:8px;border-radius:50%;margin-left:auto}
-.ex{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:12px;background:var(--chip);font-size:14px;line-height:1.4}
-.ex span{color:var(--muted)}
+.w.on{background:var(--accent)!important;color:var(--on);box-shadow:none}
 .es{font-size:15px;color:var(--muted);padding:0 6px;min-height:20px}
+.chipb{align-self:flex-start;min-height:44px;padding:0 14px;margin-left:6px;border:1px solid;border-radius:22px;font-size:13px;font-weight:600;text-align:left}
 .ctrl{display:flex;gap:8px;padding-top:4px}
-.btn{flex:1;height:44px;border-radius:12px;font-size:13px;font-weight:600;padding:0 4px}
-.ghost{border:1px solid var(--line)}
-.fill{background:var(--accent);color:var(--on)}
 .list{flex:1;padding:8px 16px 120px;display:flex;flex-direction:column;gap:4px}
-.list h2{margin:0;padding:4px 0;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em}
 .row{min-height:48px;display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:12px;text-align:left;font-size:14px;color:var(--soft)}
 .row.on{background:var(--surf2);color:var(--text)}
 .row time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.credit{font-size:12px;color:var(--muted);padding:12px 4px 0;line-height:1.5}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;margin-left:auto}
+.credit{font-size:12px;color:var(--muted);padding:12px 4px 0;line-height:1.5;margin:0}
 .credit a{color:var(--soft)}
-.sheet{position:fixed;z-index:3;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:480px;padding:20px 20px 24px;border-radius:24px 24px 0 0;background:var(--surf2);box-shadow:0 -12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px}
+.free{padding:20px 16px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.55;color:var(--soft)}
+.free h2{font-size:18px;color:var(--text)}
+.free p{margin:0}
+
+/* Ficha */
+.sheet{position:fixed;z-index:3;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:480px;max-height:88vh;overflow-y:auto;padding:20px 20px 24px;border-radius:24px 24px 0 0;background:var(--surf2);box-shadow:0 -12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px}
 .head{display:flex;align-items:flex-start;gap:12px}
 .head>div{flex:1;min-width:0}
 .big{font:700 30px 'Space Grotesk',sans-serif}
 .ipa{font-size:14px;color:var(--muted);margin-top:4px}
 .tr{font-size:20px;font-weight:600;color:var(--accent)}
 .note{font-size:14px;line-height:1.45;color:var(--soft)}
-.round{width:44px;height:44px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center}
-.sheet .btn{flex:none;height:50px;font-size:16px}
-.sheet{max-height:88vh;overflow-y:auto}
-.quiz{position:fixed;inset:0;z-index:4;background:var(--bg);overflow-y:auto}
-.qhead{display:flex;align-items:center;justify-content:space-between;max-width:480px;margin:0 auto;padding:12px 16px;font:700 17px 'Space Grotesk',sans-serif}
-.qbody{max-width:480px;margin:0 auto;padding:8px 16px 32px;display:flex;flex-direction:column;gap:12px}
+.ex{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:12px;background:var(--chip);font-size:14px;line-height:1.4}
+.ex span{color:var(--muted)}
+.sheet .btn,.qbtn{flex:none;height:50px;font-size:16px}
+
+/* Quiz y tutorial */
+.full{position:fixed;inset:0;z-index:4;background:var(--bg);overflow-y:auto}
+.qhead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font:700 17px 'Space Grotesk',sans-serif}
+.qbody{padding:8px 16px 32px;display:flex;flex-direction:column;gap:12px}
 .qstep{margin:0;font-size:13px;color:var(--muted)}
-.qtitle{margin:0;font:700 22px/1.3 'Space Grotesk',sans-serif}
+.qtitle{font-size:22px;line-height:1.3;font-weight:700}
 .qtext{margin:0;font-size:15px;line-height:1.5;color:var(--soft)}
-.qbtn{flex:none;height:50px;font-size:16px}
 .opt{min-height:54px;padding:10px 16px;border:1px solid var(--line);border-radius:14px;text-align:left;font-size:16px}
 .opt.ok{border-color:#5EE0A0;background:rgba(94,224,160,.15)}
 .opt.bad{border-color:#FF8A80;background:rgba(255,138,128,.12)}
 .opt:disabled{cursor:default}
-.quiz .round{background:var(--chip)}
+.tour{z-index:5;display:flex;align-items:center}
+.tbox{width:100%;padding:24px 20px;display:flex;flex-direction:column;gap:16px}
+.tnum{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--on);display:flex;align-items:center;justify-content:center;font:700 26px 'Space Grotesk',sans-serif}
+.tdots{display:flex;gap:6px}
+.tdots i{width:24px;height:4px;border-radius:2px;background:var(--line)}
+.tdots i.on{background:var(--accent)}
+.trow{display:flex;gap:12px}
 </style>
 </head>
 <body>
-<main class="app">
+
+<main class="wrap home" id="home">
+  <header class="brand">
+    <div><h1>You<span>English</span></h1><p>Aprende inglés con vídeos reales</p></div>
+    <button class="btn ghost" id="tourOpen">Cómo funciona</button>
+  </header>
+
+  <form class="paste" id="pasteForm">
+    <label for="url">Pega un enlace de YouTube</label>
+    <div class="rowf">
+      <input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…">
+      <button class="btn fill" type="submit">Abrir</button>
+    </div>
+    <small id="pasteMsg">Los vídeos pegados se ven con el reproductor, pero todavía sin subtítulos interactivos.</small>
+  </form>
+
+  <div class="sec">VÍDEOS CON PAUSAS, FICHAS Y QUIZ</div>
+  <div class="cards" id="cards"></div>
+  <p class="soon">Cada vídeo de esta lista se prepara a mano: subtítulos, fichas, pausas y quiz. Iremos añadiendo más temas.</p>
+</main>
+
+<main class="wrap app" id="watch" hidden>
   <div class="stick">
     <header class="top">
-      <div><h1>Un día en Londres</h1><p>Viajes · Nivel B1-B2 · 2 min 40 s</p></div>
-      <div class="count" aria-live="polite">
+      <button class="round back" id="back" aria-label="Volver al menú"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="ttl"><h1 id="vTitle"></h1><p id="vMeta"></p></div>
+      <button class="pill fill" id="quizTop">Quiz</button>
+      <div class="count" id="countBox" aria-label="Elementos guardados">
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFC83D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
-        <b id="count">0</b><span>guardadas</span>
+        <b id="count">0</b>
       </div>
     </header>
     <section class="video" aria-label="Vídeo"><div id="player"></div></section>
-    <section class="sub">
+    <section class="sub" id="subBox">
       <div class="hintrow"><div class="hint">El vídeo se pausa en las construcciones clave. Toca cualquier palabra para ver su ficha.</div><button class="tog" id="learn" aria-pressed="true">Pausas: sí</button></div>
       <div class="words" id="words"></div>
       <div class="es" id="es"></div>
-      <button class="chip" id="chip" hidden></button>
+      <button class="chipb" id="chip" hidden></button>
       <div class="ctrl">
         <button class="btn ghost" id="repeat">Repetir frase</button>
         <button class="btn ghost" id="slow" aria-pressed="false">Más lento</button>
-        <button class="btn fill" id="practice">Practicar palabras</button>
+        <button class="btn fill" id="practice">Practicar</button>
       </div>
     </section>
   </div>
 
-  <section class="list">
-    <h2>TRANSCRIPCIÓN</h2>
+  <section class="list" id="listBox">
+    <div class="sec" style="padding:4px 0">TRANSCRIPCIÓN</div>
     <div id="rows" style="display:flex;flex-direction:column;gap:4px"></div>
-    <button class="btn fill" id="quizOpen" style="flex:none;height:50px;margin-top:12px;font-size:15px">Hacer el quiz del vídeo</button>
-    <p class="credit">Vídeo: «Perfect London Travel Guide (1 Day Itinerary 2024)», del canal <a href="https://www.youtube.com/watch?v=-cDPA64l5LM">Vivid Voyages Quests</a>, con licencia Creative Commons Atribución. Reproducido con el reproductor oficial de YouTube. Los tiempos de los subtítulos son aproximados.</p>
+    <button class="btn fill qbtn" id="quizOpen" style="margin-top:12px">Hacer el quiz del vídeo</button>
+    <p class="credit" id="credit"></p>
+  </section>
+
+  <section class="free" id="freeBox" hidden>
+    <h2>Vídeo sin preparar</h2>
+    <p>Puedes verlo aquí, pero este vídeo todavía no tiene subtítulos tocables, pausas ni quiz.</p>
+    <p>En la app completa, al pegar un enlace una IA generaría todo eso automáticamente. En esta demo solo lo tienen los vídeos del menú.</p>
+    <button class="btn ghost qbtn" id="freeBack">Ver los vídeos preparados</button>
   </section>
 
   <aside class="sheet" id="sheet" hidden aria-live="polite">
     <div class="head">
       <div><div class="big" id="sWord"></div><div class="ipa" id="sIpa"></div></div>
-      <button class="round" id="sSay" aria-label="Escuchar la palabra"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
+      <button class="round" id="sSay" aria-label="Escuchar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
       <button class="round" id="sClose" aria-label="Cerrar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="tr" id="sEs"></div>
@@ -114,201 +183,172 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <button class="btn fill" id="sMain"></button>
     <button class="btn ghost" id="sAlt" hidden></button>
   </aside>
-  <section class="quiz" id="quiz" hidden aria-live="polite">
-    <div class="qhead"><b>Quiz</b><button class="round" id="qClose" aria-label="Cerrar el quiz"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="qbody" id="qbody"></div>
-  </section>
 </main>
 
+<section class="full" id="quiz" hidden aria-live="polite">
+  <div class="wrap">
+    <div class="qhead"><b>Quiz</b><button class="round" id="qClose" aria-label="Cerrar el quiz"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="qbody" id="qbody"></div>
+  </div>
+</section>
+
+<section class="full tour" id="tour" hidden aria-live="polite">
+  <div class="wrap tbox">
+    <div class="tnum" id="tNum" aria-hidden="true">1</div>
+    <h2 class="qtitle" id="tTitle"></h2>
+    <p class="qtext" id="tText"></p>
+    <div class="tdots" id="tDots" aria-hidden="true"></div>
+    <div class="trow">
+      <button class="btn ghost qbtn" id="tSkip">Saltar</button>
+      <button class="btn fill qbtn" id="tNext">Siguiente</button>
+    </div>
+  </div>
+</section>
+
 <script>
-const VIDEO_ID = '-cDPA64l5LM';
-const CLIP_END = 160;
-const LINES = [
-  [0.0, 'Welcome to Vivid Voyages Quests. My name is Luca,', 'Bienvenidos a Vivid Voyages Quests. Me llamo Luca,'],
-  [3.5, 'and today we embark on an exciting journey to explore the vibrant city of London.', 'y hoy emprendemos un emocionante viaje para explorar la vibrante ciudad de Londres.'],
-  [9.0, 'Our adventure begins at the historic Tower of London,', 'Nuestra aventura empieza en la histórica Torre de Londres,'],
-  [12.5, 'a UNESCO World Heritage Site steeped in history.', 'Patrimonio de la Humanidad de la UNESCO y cargada de historia.'],
-  [17.0, "Explore the medieval castle's formidable walls", 'Explora las imponentes murallas del castillo medieval'],
-  [20.5, 'and discover the Crown Jewels, including the stunning Imperial State Crown.', 'y descubre las Joyas de la Corona, incluida la deslumbrante Corona Imperial del Estado.'],
-  [25.5, "Let's now take a leisurely stroll along the River Thames.", 'Demos ahora un paseo tranquilo junto al río Támesis.'],
-  [29.0, 'Marvel at the engineering genius of Tower Bridge', 'Maravíllate con el ingenio de la ingeniería del Tower Bridge'],
-  [32.0, "and hop aboard a river cruise to enjoy panoramic views of London's skyline", 'y súbete a un crucero por el río para disfrutar de vistas panorámicas del perfil de Londres'],
-  [37.0, 'and famous landmarks like the Houses of Parliament and Big Ben.', 'y de monumentos famosos como el Parlamento y el Big Ben.'],
-  [41.5, 'No trip to London is complete without visiting Buckingham Palace,', 'Ningún viaje a Londres está completo sin visitar el Palacio de Buckingham,'],
-  [46.0, 'the official residence of the British monarch.', 'la residencia oficial del monarca británico.'],
-  [49.5, 'Witness the impressive Changing of the Guard ceremony,', 'Presencia la impresionante ceremonia del Cambio de Guardia,'],
-  [53.5, 'where impeccably dressed soldiers perform a ceremonial handover.', 'en la que soldados impecablemente vestidos realizan un relevo ceremonial.'],
-  [58.0, 'Immerse yourself in culture at the British Museum,', 'Sumérgete en la cultura en el Museo Británico,'],
-  [61.0, 'home to over 8 million artifacts spanning 2 million years of human history.', 'que alberga más de 8 millones de piezas que abarcan 2 millones de años de historia humana.'],
-  [67.5, 'Highlights include the Rosetta Stone,', 'Entre lo más destacado están la Piedra de Rosetta,'],
-  [70.5, 'the Egyptian mummies and the Parthenon sculptures.', 'las momias egipcias y las esculturas del Partenón.'],
-  [74.5, 'Art lovers will be captivated by the Tate Modern,', 'A los amantes del arte les cautivará la Tate Modern,'],
-  [78.0, 'housed in a former power station on the banks of the Thames.', 'instalada en una antigua central eléctrica a orillas del Támesis.'],
-  [82.0, 'Explore its vast collection of modern and contemporary art,', 'Explora su enorme colección de arte moderno y contemporáneo,'],
-  [86.0, 'featuring works by Picasso, Warhol and Damien Hirst.', 'con obras de Picasso, Warhol y Damien Hirst.'],
-  [89.5, 'After a morning of exploration,', 'Tras una mañana de exploración,'],
-  [91.3, 'recharge with a traditional English breakfast at a charming cafe.', 'recarga pilas con un desayuno inglés tradicional en una cafetería con encanto.'],
-  [96.5, 'Indulge in crispy bacon, sizzling sausages,', 'Date el gusto con beicon crujiente, salchichas chisporroteantes,'],
-  [99.5, 'golden fried eggs and buttery toast,', 'huevos fritos dorados y tostadas con mantequilla,'],
-  [103.0, 'all washed down with a steaming cup of tea.', 'todo ello acompañado de una taza de té humeante.'],
-  [105.5, 'For lunch, savor the quintessential British dish of fish and chips.', 'Para comer, saborea el plato británico por excelencia: fish and chips.'],
-  [110.8, 'Sink your teeth into crispy battered fish', 'Hinca el diente a un pescado rebozado crujiente'],
-  [114.0, 'served with chunky chips, mushy peas and lashings of tartar sauce.', 'servido con patatas gruesas, puré de guisantes y salsa tártara en abundancia.'],
-  [119.0, "Navigate London's vibrant streets with ease", 'Muévete por las animadas calles de Londres con facilidad'],
-  [122.0, "using the city's efficient public transport network.", 'usando la eficiente red de transporte público de la ciudad.'],
-  [125.3, 'Hop aboard a classic red double-decker bus', 'Súbete a un clásico autobús rojo de dos pisos'],
-  [128.5, 'or zip through the Underground to reach your next destination.', 'o cruza la ciudad en un momento en metro para llegar a tu siguiente destino.'],
-  [132.3, "Don't forget to pack an umbrella,", 'No olvides meter un paraguas en la maleta,'],
-  [134.8, "as London's weather can be unpredictable.", 'ya que el tiempo en Londres puede ser impredecible.'],
-  [137.5, "Embrace the city's charm, rain or shine,", 'Disfruta del encanto de la ciudad, llueva o haga sol,'],
-  [140.0, 'and enjoy exploring its diverse neighborhoods and hidden gems.', 'y de explorar sus barrios variados y sus joyas ocultas.'],
-  [144.0, 'With its rich history, cultural treasures and culinary delights,', 'Con su rica historia, sus tesoros culturales y sus delicias culinarias,'],
-  [147.8, 'London offers an unforgettable experience for every traveler.', 'Londres ofrece una experiencia inolvidable para cada viajero.'],
-  [153.5, 'Stay tuned for more adventures on Vivid Voyages Quests.', 'Permanece atento a más aventuras en Vivid Voyages Quests.']
+const CATALOG = [
+  { id: 'london', yt: '-cDPA64l5LM', title: 'Un día en Londres', topic: 'Viajes', level: 'B1-B2', dur: '2:40', info: '19 pausas · quiz de 10 preguntas' },
+  { id: 'cafe', yt: 'YucJm9jrmG0', title: 'En la cafetería', topic: 'Diálogo cotidiano', level: 'A2', dur: '1:32', info: '9 pausas · quiz de 8 preguntas' }
 ];
-const DICT = {
-  'welcome': ['/ˈwelkəm/', 'bienvenido'], 'to': ['/tuː/', 'a, para'], 'vivid': ['/ˈvɪvɪd/', 'vívido, intenso', 'Aquí forma parte del nombre del canal.'],
-  'voyages': ['/ˈvɔɪɪdʒɪz/', 'travesías, viajes largos', 'Más literario que "trips".'], 'quests': ['/kwests/', 'búsquedas, misiones'],
-  'my': ['/maɪ/', 'mi'], 'name': ['/neɪm/', 'nombre', '"My name is…" = "Me llamo…".'], 'is': ['/ɪz/', 'es, está'], 'luca': ['/ˈluːkə/', 'Luca (nombre propio)'],
-  'and': ['/ænd/', 'y'], 'today': ['/təˈdeɪ/', 'hoy'], 'we': ['/wiː/', 'nosotros'],
-  'embark': ['/ɪmˈbɑːrk/', 'embarcarse, emprender', 'Va con "on": "embark on a journey".'], 'on': ['/ɑːn/', 'en, sobre'], 'an': ['/ən/', 'un, una', 'Se usa "an" delante de sonido vocálico: "an exciting journey".'],
-  'exciting': ['/ɪkˈsaɪtɪŋ/', 'emocionante', 'Falso amigo: no significa "excitante".'], 'journey': ['/ˈdʒɜːrni/', 'viaje, trayecto', '"Journey" es el recorrido; "trip" es el viaje completo de ida y vuelta.'],
-  'explore': ['/ɪkˈsplɔːr/', 'explorar'], 'the': ['/ðə/', 'el, la, los, las'], 'vibrant': ['/ˈvaɪbrənt/', 'vibrante, lleno de vida'],
-  'city': ['/ˈsɪti/', 'ciudad'], 'of': ['/əv/', 'de', 'La "f" suena como "v".'], 'london': ['/ˈlʌndən/', 'Londres', 'Se pronuncia "lán-den".'],
-  'our': ['/ˈaʊər/', 'nuestro'], 'adventure': ['/ədˈventʃər/', 'aventura'], 'begins': ['/bɪˈɡɪnz/', 'empieza'], 'at': ['/æt/', 'en'],
-  'historic': ['/hɪˈstɔːrɪk/', 'histórico (de importancia histórica)', '"Historic" = importante en la historia; "historical" = relativo a la historia.'],
-  'tower': ['/ˈtaʊər/', 'torre'], 'a': ['/ə/', 'un, una'], 'unesco': ['/juːˈneskoʊ/', 'UNESCO'], 'world': ['/wɜːrld/', 'mundo'],
-  'heritage': ['/ˈherɪtɪdʒ/', 'patrimonio', '"World Heritage Site" = Patrimonio de la Humanidad.'], 'site': ['/saɪt/', 'lugar, sitio'],
-  'steeped': ['/stiːpt/', 'impregnado', '"Steeped in history" = cargado de historia.'], 'in': ['/ɪn/', 'en'], 'history': ['/ˈhɪstəri/', 'historia', 'Para un cuento se usa "story", no "history".'],
-  'medieval': ['/ˌmediˈiːvl/', 'medieval'], "castle's": ['/ˈkæslz/', 'del castillo', 'La "t" de "castle" es muda. El \'s indica posesión.'],
-  'formidable': ['/ˈfɔːrmɪdəbl/', 'imponente', 'Falso amigo: en inglés es "que impone respeto", no "estupendo".'], 'walls': ['/wɔːlz/', 'murallas, muros'],
-  'discover': ['/dɪˈskʌvər/', 'descubrir'], 'crown': ['/kraʊn/', 'corona'], 'jewels': ['/ˈdʒuːəlz/', 'joyas'], 'including': ['/ɪnˈkluːdɪŋ/', 'incluyendo'],
-  'stunning': ['/ˈstʌnɪŋ/', 'deslumbrante, impresionante'], 'imperial': ['/ɪmˈpɪriəl/', 'imperial'], 'state': ['/steɪt/', 'estado'],
-  "let's": ['/lets/', 'vamos a…', 'Contracción de "let us". Sirve para proponer algo.'], 'now': ['/naʊ/', 'ahora'],
-  'take': ['/teɪk/', 'tomar', '"Take a stroll" = dar un paseo.'], 'leisurely': ['/ˈliːʒərli/', 'tranquilo, sin prisa'], 'stroll': ['/stroʊl/', 'paseo'],
-  'along': ['/əˈlɔːŋ/', 'a lo largo de'], 'river': ['/ˈrɪvər/', 'río'], 'thames': ['/temz/', 'Támesis', 'Se pronuncia "temz": la "h" es muda.'],
-  'marvel': ['/ˈmɑːrvl/', 'maravillarse', 'Va con "at": "marvel at something".'], 'engineering': ['/ˌendʒɪˈnɪrɪŋ/', 'ingeniería'], 'genius': ['/ˈdʒiːniəs/', 'genio, genialidad'],
-  'bridge': ['/brɪdʒ/', 'puente'], 'hop': ['/hɑːp/', 'saltar', '"Hop aboard" o "hop on" = subirse a un transporte.'], 'aboard': ['/əˈbɔːrd/', 'a bordo'],
-  'cruise': ['/kruːz/', 'crucero'], 'enjoy': ['/ɪnˈdʒɔɪ/', 'disfrutar'], 'panoramic': ['/ˌpænəˈræmɪk/', 'panorámico'], 'views': ['/vjuːz/', 'vistas'],
-  "london's": ['/ˈlʌndənz/', 'de Londres', 'El \'s indica posesión.'], 'skyline': ['/ˈskaɪlaɪn/', 'perfil de la ciudad', 'La silueta de los edificios contra el cielo.'],
-  'famous': ['/ˈfeɪməs/', 'famoso'], 'landmarks': ['/ˈlændmɑːrks/', 'monumentos, lugares emblemáticos'], 'like': ['/laɪk/', 'como'],
-  'houses': ['/ˈhaʊzɪz/', 'casas, cámaras', '"Houses of Parliament" = el Parlamento británico.'], 'parliament': ['/ˈpɑːrləmənt/', 'parlamento', 'La "i" es muda.'],
-  'big': ['/bɪɡ/', 'grande'], 'ben': ['/ben/', 'Ben', '"Big Ben" es en realidad el nombre de la campana.'], 'no': ['/noʊ/', 'ningún, no'],
-  'trip': ['/trɪp/', 'viaje'], 'complete': ['/kəmˈpliːt/', 'completo'], 'without': ['/wɪˈðaʊt/', 'sin', 'Después va un verbo en -ing: "without visiting".'],
-  'visiting': ['/ˈvɪzɪtɪŋ/', 'visitar'], 'buckingham': ['/ˈbʌkɪŋəm/', 'Buckingham', 'La "h" es muda: "bá-king-am".'], 'palace': ['/ˈpæləs/', 'palacio'],
-  'official': ['/əˈfɪʃl/', 'oficial'], 'residence': ['/ˈrezɪdəns/', 'residencia'], 'british': ['/ˈbrɪtɪʃ/', 'británico'], 'monarch': ['/ˈmɑːnərk/', 'monarca', 'La "ch" suena como "k".'],
-  'witness': ['/ˈwɪtnəs/', 'presenciar; testigo'], 'impressive': ['/ɪmˈpresɪv/', 'impresionante'], 'changing': ['/ˈtʃeɪndʒɪŋ/', 'cambio', '"Changing of the Guard" = Cambio de Guardia.'],
-  'guard': ['/ɡɑːrd/', 'guardia', 'La "u" es muda.'], 'ceremony': ['/ˈserəmoʊni/', 'ceremonia'], 'where': ['/wer/', 'donde'],
-  'impeccably': ['/ɪmˈpekəbli/', 'impecablemente'], 'dressed': ['/drest/', 'vestido', 'La "-ed" final suena como "t".'], 'soldiers': ['/ˈsoʊldʒərz/', 'soldados'],
-  'perform': ['/pərˈfɔːrm/', 'realizar, ejecutar'], 'ceremonial': ['/ˌserəˈmoʊniəl/', 'ceremonial'], 'handover': ['/ˈhændoʊvər/', 'relevo, traspaso'],
-  'immerse': ['/ɪˈmɜːrs/', 'sumergir', '"Immerse yourself in" = sumergirse en.'], 'yourself': ['/jɔːrˈself/', 'tú mismo, te'], 'culture': ['/ˈkʌltʃər/', 'cultura'],
-  'museum': ['/mjuˈziːəm/', 'museo', 'El acento va en "-ze-": "miu-zí-am".'], 'home': ['/hoʊm/', 'hogar', '"Home to" = que alberga.'], 'over': ['/ˈoʊvər/', 'más de; sobre'],
-  '8': ['eight /eɪt/', 'ocho'], '2': ['two /tuː/', 'dos'], 'million': ['/ˈmɪljən/', 'millón', 'Con número no lleva "s": "8 million".'],
-  'artifacts': ['/ˈɑːrtɪfækts/', 'objetos, piezas históricas'], 'spanning': ['/ˈspænɪŋ/', 'que abarcan'], 'years': ['/jɪrz/', 'años'], 'human': ['/ˈhjuːmən/', 'humano'],
-  'highlights': ['/ˈhaɪlaɪts/', 'lo más destacado'], 'include': ['/ɪnˈkluːd/', 'incluir'], 'rosetta': ['/roʊˈzetə/', 'Rosetta'], 'stone': ['/stoʊn/', 'piedra'],
-  'egyptian': ['/iˈdʒɪpʃn/', 'egipcio'], 'mummies': ['/ˈmʌmiz/', 'momias'], 'parthenon': ['/ˈpɑːrθənɑːn/', 'Partenón'], 'sculptures': ['/ˈskʌlptʃərz/', 'esculturas'],
-  'art': ['/ɑːrt/', 'arte'], 'lovers': ['/ˈlʌvərz/', 'amantes', '"Art lovers" = amantes del arte.'], 'will': ['/wɪl/', 'auxiliar de futuro'], 'be': ['/biː/', 'ser, estar'],
-  'captivated': ['/ˈkæptɪveɪtɪd/', 'cautivado'], 'by': ['/baɪ/', 'por', 'En pasiva indica quién hace la acción.'], 'tate': ['/teɪt/', 'Tate (museo)'], 'modern': ['/ˈmɑːdərn/', 'moderno'],
-  'housed': ['/haʊzd/', 'alojado, instalado', 'Como verbo, la "s" suena "z".'], 'former': ['/ˈfɔːrmər/', 'antiguo, anterior', '"Former" = que ya no lo es. No es "viejo".'],
-  'power': ['/ˈpaʊər/', 'energía, poder', '"Power station" = central eléctrica.'], 'station': ['/ˈsteɪʃn/', 'estación, central'], 'banks': ['/bæŋks/', 'orillas', '"Bank" también es la orilla de un río.'],
-  'its': ['/ɪts/', 'su (de ello)', 'Sin apóstrofo es posesivo; "it\'s" es "it is".'], 'vast': ['/væst/', 'enorme, vasto'], 'collection': ['/kəˈlekʃn/', 'colección'],
-  'contemporary': ['/kənˈtempəreri/', 'contemporáneo'], 'featuring': ['/ˈfiːtʃərɪŋ/', 'que incluye, con'], 'works': ['/wɜːrks/', 'obras'],
-  'picasso': ['/pɪˈkɑːsoʊ/', 'Picasso'], 'warhol': ['/ˈwɔːrhɔːl/', 'Warhol'], 'damien': ['/ˈdeɪmiən/', 'Damien'], 'hirst': ['/hɜːrst/', 'Hirst'],
-  'after': ['/ˈæftər/', 'después de'], 'morning': ['/ˈmɔːrnɪŋ/', 'mañana'], 'exploration': ['/ˌekspləˈreɪʃn/', 'exploración'],
-  'recharge': ['/ˌriːˈtʃɑːrdʒ/', 'recargar pilas'], 'with': ['/wɪð/', 'con'], 'traditional': ['/trəˈdɪʃənl/', 'tradicional'], 'english': ['/ˈɪŋɡlɪʃ/', 'inglés'],
-  'breakfast': ['/ˈbrekfəst/', 'desayuno', 'Se pronuncia "brék-fast".'], 'charming': ['/ˈtʃɑːrmɪŋ/', 'encantador'], 'cafe': ['/kæˈfeɪ/', 'cafetería', 'Falso amigo: el café que se bebe es "coffee".'],
-  'indulge': ['/ɪnˈdʌldʒ/', 'darse un capricho', 'Va con "in": "indulge in chocolate".'], 'crispy': ['/ˈkrɪspi/', 'crujiente'], 'bacon': ['/ˈbeɪkən/', 'beicon'],
-  'sizzling': ['/ˈsɪzlɪŋ/', 'chisporroteante'], 'sausages': ['/ˈsɔːsɪdʒɪz/', 'salchichas'], 'golden': ['/ˈɡoʊldən/', 'dorado'], 'fried': ['/fraɪd/', 'frito'],
-  'eggs': ['/eɡz/', 'huevos'], 'buttery': ['/ˈbʌtəri/', 'con mantequilla'], 'toast': ['/toʊst/', 'tostada(s)', 'Es incontable: "some toast", no "a toast".'],
-  'all': ['/ɔːl/', 'todo'], 'washed': ['/wɑːʃt/', 'lavado', '"Wash down" = acompañar la comida con una bebida.'], 'down': ['/daʊn/', 'abajo'],
-  'steaming': ['/ˈstiːmɪŋ/', 'humeante'], 'cup': ['/kʌp/', 'taza'], 'tea': ['/tiː/', 'té'], 'for': ['/fɔːr/', 'para'], 'lunch': ['/lʌntʃ/', 'comida del mediodía'],
-  'savor': ['/ˈseɪvər/', 'saborear'], 'quintessential': ['/ˌkwɪntɪˈsenʃl/', 'por excelencia, típico'], 'dish': ['/dɪʃ/', 'plato'], 'fish': ['/fɪʃ/', 'pescado'],
-  'chips': ['/tʃɪps/', 'patatas fritas', 'En inglés británico son patatas fritas gruesas; en EE. UU. son las de bolsa.'], 'sink': ['/sɪŋk/', 'hundir'], 'your': ['/jɔːr/', 'tu'],
-  'teeth': ['/tiːθ/', 'dientes', 'Plural irregular de "tooth".'], 'into': ['/ˈɪntuː/', 'en, dentro de'], 'battered': ['/ˈbætərd/', 'rebozado'], 'served': ['/sɜːrvd/', 'servido'],
-  'chunky': ['/ˈtʃʌŋki/', 'grueso, en trozos grandes'], 'mushy': ['/ˈmʌʃi/', 'hecho puré', '"Mushy peas" = puré de guisantes típico.'], 'peas': ['/piːz/', 'guisantes'],
-  'lashings': ['/ˈlæʃɪŋz/', 'gran cantidad', 'Británico e informal: "lashings of" = un montón de.'], 'tartar': ['/ˈtɑːrtər/', 'tártara'], 'sauce': ['/sɔːs/', 'salsa'],
-  'navigate': ['/ˈnævɪɡeɪt/', 'moverse por, orientarse'], 'streets': ['/striːts/', 'calles'], 'ease': ['/iːz/', 'facilidad', '"With ease" = con facilidad.'], 'using': ['/ˈjuːzɪŋ/', 'usando'],
-  "city's": ['/ˈsɪtiz/', 'de la ciudad', 'El \'s indica posesión.'], 'efficient': ['/ɪˈfɪʃnt/', 'eficiente'], 'public': ['/ˈpʌblɪk/', 'público'], 'transport': ['/ˈtrænspɔːrt/', 'transporte'],
-  'network': ['/ˈnetwɜːrk/', 'red'], 'classic': ['/ˈklæsɪk/', 'clásico'], 'red': ['/red/', 'rojo'], 'double-decker': ['/ˌdʌbl ˈdekər/', 'de dos pisos'], 'bus': ['/bʌs/', 'autobús'],
-  'or': ['/ɔːr/', 'o'], 'zip': ['/zɪp/', 'ir a toda velocidad', '"Zip through" = cruzar algo muy rápido.'], 'through': ['/θruː/', 'a través de', 'Se pronuncia "zru": el "gh" es mudo.'],
-  'underground': ['/ˈʌndərɡraʊnd/', 'metro (de Londres)', 'También lo llaman "the Tube". En EE. UU. es "subway".'], 'reach': ['/riːtʃ/', 'llegar a, alcanzar', 'No lleva preposición: "reach London".'],
-  'next': ['/nekst/', 'siguiente'], 'destination': ['/ˌdestɪˈneɪʃn/', 'destino'], "don't": ['/doʊnt/', 'no (imperativo)', 'Contracción de "do not".'],
-  'forget': ['/fərˈɡet/', 'olvidar'], 'pack': ['/pæk/', 'meter en la maleta'], 'umbrella': ['/ʌmˈbrelə/', 'paraguas'], 'as': ['/æz/', 'ya que, como'],
-  'weather': ['/ˈweðər/', 'tiempo (clima)', 'No confundir con "time" (hora) ni "whether" (si).'], 'can': ['/kæn/', 'poder'], 'unpredictable': ['/ˌʌnprɪˈdɪktəbl/', 'impredecible'],
-  'embrace': ['/ɪmˈbreɪs/', 'abrazar, acoger con gusto'], 'charm': ['/tʃɑːrm/', 'encanto'], 'rain': ['/reɪn/', 'lluvia'], 'shine': ['/ʃaɪn/', 'brillar; sol'],
-  'exploring': ['/ɪkˈsplɔːrɪŋ/', 'explorar', 'Después de "enjoy" el verbo va en -ing.'], 'diverse': ['/daɪˈvɜːrs/', 'variado, diverso'], 'neighborhoods': ['/ˈneɪbərhʊdz/', 'barrios'],
-  'hidden': ['/ˈhɪdn/', 'oculto'], 'gems': ['/dʒemz/', 'joyas', '"Hidden gems" = sitios poco conocidos que merecen la pena.'], 'rich': ['/rɪtʃ/', 'rico'], 'cultural': ['/ˈkʌltʃərəl/', 'cultural'],
-  'treasures': ['/ˈtreʒərz/', 'tesoros'], 'culinary': ['/ˈkʌlɪneri/', 'culinario'], 'delights': ['/dɪˈlaɪts/', 'delicias'], 'offers': ['/ˈɔːfərz/', 'ofrece'],
-  'unforgettable': ['/ˌʌnfərˈɡetəbl/', 'inolvidable'], 'experience': ['/ɪkˈspɪriəns/', 'experiencia'], 'every': ['/ˈevri/', 'cada'], 'traveler': ['/ˈtrævələr/', 'viajero'],
-  'stay': ['/steɪ/', 'quedarse'], 'tuned': ['/tuːnd/', 'sintonizado', '"Stay tuned" = permanece atento.'], 'more': ['/mɔːr/', 'más'], 'adventures': ['/ədˈventʃərz/', 'aventuras']
-};
 const TYPES = {
-  verbo: ['VERBO + PREPOSICIÓN', '#7CB7FF'],
-  frasal: ['PHRASAL VERB', '#7CB7FF'],
-  expr: ['EXPRESIÓN', '#FFB86B'],
-  gram: ['GRAMÁTICA', '#5EE0A0']
+  verbo: ['VERBO + PREPOSICIÓN', '#7CB7FF'], frasal: ['PHRASAL VERB', '#7CB7FF'],
+  expr: ['EXPRESIÓN', '#FFB86B'], gram: ['GRAMÁTICA', '#5EE0A0']
 };
-const POINTS = [
-  { line: 1, phrase: 'embark on', type: 'verbo', es: 'emprender, embarcarse en', note: '"Embark" casi siempre va con "on". Es más formal que "start".', ex: 'She embarked on a new career.', exEs: 'Emprendió una nueva carrera.' },
-  { line: 3, phrase: 'steeped in history', type: 'expr', es: 'cargado de historia', note: '"Steeped in" + sustantivo: lleno de algo desde hace mucho tiempo.', ex: 'It is a town steeped in tradition.', exEs: 'Es un pueblo cargado de tradición.' },
-  { line: 4, phrase: "castle's formidable walls", type: 'gram', es: 'las imponentes murallas del castillo', note: 'Posesivo con \'s: el dueño va delante. "The castle\'s walls" = "the walls of the castle".', ex: "The city's streets are busy.", exEs: 'Las calles de la ciudad están llenas.' },
-  { line: 6, phrase: 'take a leisurely stroll', type: 'expr', es: 'dar un paseo tranquilo', note: 'En inglés los paseos se "toman": take a stroll, take a walk, take a look, take a break.', ex: "Let's take a walk after lunch.", exEs: 'Demos un paseo después de comer.' },
-  { line: 7, phrase: 'Marvel at', type: 'verbo', es: 'maravillarse con', note: 'La preposición es "at", no "with". Igual que "look at" o "laugh at".', ex: 'We marvelled at the view.', exEs: 'Nos maravillamos con la vista.' },
-  { line: 8, phrase: 'hop aboard', type: 'frasal', es: 'subirse (a un transporte)', note: 'Informal. Lo más habitual es "hop on" para subir y "hop off" para bajar.', ex: 'Hop on the bus and hop off at the museum.', exEs: 'Súbete al bus y bájate en el museo.' },
-  { line: 10, phrase: 'without visiting', type: 'gram', es: 'sin visitar', note: 'Después de una preposición (without, before, after) el verbo va en -ing, nunca en infinitivo.', ex: 'He left without saying goodbye.', exEs: 'Se fue sin despedirse.' },
-  { line: 13, phrase: 'impeccably dressed', type: 'gram', es: 'impecablemente vestidos', note: 'Adverbio en -ly + participio para describir: well dressed, badly written, newly built.', ex: 'It is a beautifully written book.', exEs: 'Es un libro muy bien escrito.' },
-  { line: 14, phrase: 'Immerse yourself in', type: 'verbo', es: 'sumergirse en', note: 'Verbo reflexivo + "in". El pronombre cambia: myself, yourself, himself…', ex: 'I immersed myself in the language.', exEs: 'Me sumergí en el idioma.' },
-  { line: 15, phrase: 'home to', type: 'expr', es: 'que alberga, hogar de', note: '"Be home to" + lo que hay en un sitio. Muy usado en guías de viaje.', ex: 'Madrid is home to the Prado Museum.', exEs: 'Madrid alberga el Museo del Prado.' },
-  { line: 18, phrase: 'will be captivated by', type: 'gram', es: 'quedarán cautivados por', note: 'Pasiva en futuro: will be + participio + by.', ex: 'You will be amazed by the food.', exEs: 'Te sorprenderá la comida.' },
-  { line: 24, phrase: 'Indulge in', type: 'verbo', es: 'darse el gusto de', note: 'Siempre con "in". Se usa para caprichos: comida, compras, descanso.', ex: 'We indulged in a huge dessert.', exEs: 'Nos dimos el capricho de un postre enorme.' },
-  { line: 26, phrase: 'washed down with', type: 'frasal', es: 'acompañado de (una bebida)', note: 'Phrasal verb "wash down": beber algo para acompañar la comida.', ex: 'We washed the pizza down with a cold drink.', exEs: 'Acompañamos la pizza con una bebida fría.' },
-  { line: 28, phrase: 'Sink your teeth into', type: 'expr', es: 'hincarle el diente a', note: 'Igual que en español, también vale para tareas o proyectos.', ex: "I can't wait to sink my teeth into that burger.", exEs: 'Estoy deseando hincarle el diente a esa hamburguesa.' },
-  { line: 30, phrase: 'with ease', type: 'expr', es: 'con facilidad', note: 'Equivale a "easily", pero suena más cuidado.', ex: 'She passed the exam with ease.', exEs: 'Aprobó el examen con facilidad.' },
-  { line: 33, phrase: 'zip through', type: 'frasal', es: 'cruzar a toda velocidad', note: 'Phrasal verb informal: pasar por un sitio o terminar algo muy rápido.', ex: 'We zipped through the airport.', exEs: 'Pasamos por el aeropuerto volando.' },
-  { line: 34, phrase: "Don't forget to pack", type: 'gram', es: 'no olvides meter en la maleta', note: '"Forget to" + infinitivo = olvidar hacer algo que tienes pendiente.', ex: "Don't forget to call me.", exEs: 'No te olvides de llamarme.' },
-  { line: 36, phrase: 'rain or shine', type: 'expr', es: 'llueva o haga sol', note: 'También significa "pase lo que pase".', ex: 'We go running every day, rain or shine.', exEs: 'Salimos a correr todos los días, llueva o haga sol.' },
-  { line: 40, phrase: 'Stay tuned for', type: 'expr', es: 'permanece atento a', note: 'Viene de la radio: no cambies de emisora. Hoy se usa en vídeos y redes.', ex: 'Stay tuned for more news.', exEs: 'Permanece atento a más noticias.' }
+const TOUR = [
+  ['Elige un vídeo real', 'Nada de lecciones grabadas en un aula: aprendes con vídeos de YouTube de temas que te interesan.'],
+  ['Toca cualquier palabra', 'El vídeo se pausa y ves su significado, cómo se pronuncia y los errores típicos de los hispanohablantes.'],
+  ['El vídeo se para en lo importante', 'Phrasal verbs, expresiones y gramática aparecen resaltados con una explicación y un ejemplo. Puedes desactivar las pausas cuando quieras.'],
+  ['Guarda, practica y haz el quiz', 'Guarda lo que quieras repasar y comprueba lo aprendido con el quiz, al terminar el vídeo o en cualquier momento con el botón Quiz.']
 ];
 const $ = (id) => document.getElementById(id);
 const key = (t) => t.toLowerCase().replace(/[,?!]/g, '').replace(/\.$/, '');
 const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-const pointOf = (i) => POINTS.findIndex((p) => p.line === i);
-const st = { line: 0, word: null, point: null, saved: {}, mode: 'word', quiz: [], qi: 0, shown: false, learn: true, done: {} };
-try { st.saved = JSON.parse(localStorage.getItem('saved-items-v4') || '{}') || {}; } catch (e) {}
-const persist = () => { try { localStorage.setItem('saved-items-v4', JSON.stringify(st.saved)); } catch (e) {} };
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+let V = null;
+const st = { line: 0, word: null, point: null, saved: store.get('ye-saved', {}) || {}, mode: 'word', quiz: [], qi: 0, shown: false, learn: true, done: {} };
+const sk = (k) => V.id + '|' + k;
+const isSaved = (k) => !!st.saved[sk(k)];
+const pointOf = (i) => V.points.findIndex((p) => p.line === i);
 function entry(k) {
-  if (k.indexOf('p:') === 0) { const p = POINTS[+k.slice(2)]; return p ? { title: p.phrase.toLowerCase(), sub: TYPES[p.type][0], es: p.es, note: p.note } : null; }
-  const d = DICT[k]; return d ? { title: k, sub: d[0], es: d[1], note: d[2] || '' } : null;
+  if (k.indexOf('p:') === 0) { const p = V.points[+k.slice(2)]; return p ? { title: p.phrase.toLowerCase(), es: p.es, note: p.note } : null; }
+  const d = V.dict[k]; return d ? { title: k, es: d[1], note: d[2] || '' } : null;
 }
-const savedKeys = () => Object.keys(st.saved).filter((k) => st.saved[k] && entry(k));
+function savedKeys() {
+  const pre = V.id + '|';
+  return Object.keys(st.saved).filter((k) => st.saved[k] && k.indexOf(pre) === 0).map((k) => k.slice(pre.length)).filter((k) => entry(k));
+}
 function say(text) {
   try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
 }
-function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+let ac = null;
+function beep(ok) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime;
+    (ok ? [[660, 0], [990, 0.12]] : [[220, 0], [165, 0.16]]).forEach(([f, d]) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = ok ? 'sine' : 'sawtooth'; o.frequency.value = f;
+      g.gain.setValueAtTime(ok ? 0.2 : 0.09, t + d); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.22);
+      o.connect(g); g.connect(ac.destination); o.start(t + d); o.stop(t + d + 0.24);
+    });
+  } catch (e) {}
+}
 
+/* Reproductor */
 let player = null, ready = false, slow = false;
 const pause = () => { try { if (ready) player.pauseVideo(); } catch (e) {} };
 const play = () => { try { if (ready) player.playVideo(); } catch (e) {} };
+function loadYT() {
+  if (!V) return;
+  if (player && ready) { try { player.cueVideoById(V.yt); player.setPlaybackRate(1); } catch (e) {} return; }
+  if (player || !(window.YT && YT.Player)) return;
+  player = new YT.Player('player', {
+    videoId: V.yt,
+    playerVars: { playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 0 },
+    events: {
+      onReady: () => { ready = true; try { if (V && player.getVideoData().video_id !== V.yt) player.cueVideoById(V.yt); } catch (e) {} },
+      onStateChange: (e) => { if (e.data === 0 && V && V.quiz.length && st.mode === 'word') openQuiz(); }
+    }
+  });
+}
+window.onYouTubeIframeAPIReady = loadYT;
 function seek(i, go) {
   st.line = i; st.word = null; st.point = null; st.mode = 'word';
-  for (let j = i; j < LINES.length; j++) delete st.done[j];
-  try { if (ready) { player.seekTo(LINES[i][0], true); if (go) player.playVideo(); } } catch (e) {}
+  for (let j = i; j < V.lines.length; j++) delete st.done[j];
+  try { if (ready) { player.seekTo(V.lines[i][0], true); if (go) player.playVideo(); } } catch (e) {}
   render(true);
 }
+
+/* Vistas */
+function showHome() {
+  pause(); V = null;
+  $('watch').hidden = true; $('quiz').hidden = true; $('sheet').hidden = true; $('home').hidden = false;
+  window.scrollTo(0, 0);
+}
+async function openVideo(id) {
+  const c = CATALOG.find((x) => x.id === id);
+  let v;
+  if (c) {
+    try { const r = await fetch('data/' + id + '.json'); v = await r.json(); } catch (e) { $('pasteMsg').textContent = 'No se ha podido cargar ese vídeo. Revisa la conexión.'; $('pasteMsg').className = 'err'; showHome(); return; }
+    v.id = id; v.title = c.title; v.meta = c.topic + ' · Nivel ' + c.level + ' · ' + c.dur;
+  } else if (/^yt-[A-Za-z0-9_-]{11}$/.test(id)) {
+    v = { id, yt: id.slice(3), title: 'Tu vídeo', meta: 'Sin subtítulos interactivos', lines: [], dict: {}, points: [], quiz: [], free: true };
+  } else { location.hash = 'home'; return; }
+  V = v;
+  Object.assign(st, { line: 0, word: null, point: null, mode: 'word', done: {} });
+  slow = false; $('slow').textContent = 'Más lento';
+  $('vTitle').textContent = v.title; $('vMeta').textContent = v.meta;
+  const free = !!v.free;
+  $('subBox').hidden = free; $('listBox').hidden = free; $('freeBox').hidden = !free; $('quizTop').hidden = free; $('countBox').hidden = free;
+  $('home').hidden = true; $('quiz').hidden = true; $('watch').hidden = false;
+  window.scrollTo(0, 0);
+  if (!free) {
+    buildRows();
+    const cr = $('credit'); cr.textContent = 'Vídeo: «' + v.credit.title + '», del canal ';
+    const a = el('a', '', v.credit.channel); a.href = 'https://www.youtube.com/watch?v=' + v.yt; cr.appendChild(a);
+    cr.appendChild(document.createTextNode(', con licencia Creative Commons Atribución. Reproducido con el reproductor oficial de YouTube. Los tiempos de los subtítulos son aproximados.'));
+    render();
+  }
+  loadYT();
+}
+function route() {
+  const h = location.hash.slice(1);
+  if (!h || h === 'home') showHome(); else openVideo(h);
+}
+function buildHome() {
+  const box = $('cards');
+  CATALOG.forEach((c) => {
+    const b = el('button', 'card');
+    const img = el('img'); img.src = 'https://i.ytimg.com/vi/' + c.yt + '/mqdefault.jpg'; img.alt = ''; img.loading = 'lazy';
+    const d = el('div'); d.appendChild(el('h3', '', c.title)); d.appendChild(el('p', '', c.topic + ' · Nivel ' + c.level + ' · ' + c.dur)); d.appendChild(el('b', '', c.info));
+    b.appendChild(img); b.appendChild(d);
+    b.onclick = () => { location.hash = c.id; };
+    box.appendChild(b);
+  });
+}
+
+/* Subtítulos y fichas */
 function buildRows() {
-  const rows = $('rows');
-  LINES.forEach((l, i) => {
+  const rows = $('rows'); rows.textContent = '';
+  V.lines.forEach((l, i) => {
     const r = el('button', 'row'); r.id = 'row' + i;
     r.appendChild(el('time', '', fmt(l[0]))); r.appendChild(el('span', '', l[1]));
-    if (pointOf(i) >= 0) { const dot = el('i', 'dot'); dot.style.background = TYPES[POINTS[pointOf(i)].type][1]; dot.setAttribute('aria-hidden', 'true'); r.appendChild(dot); }
+    const pi = pointOf(i);
+    if (pi >= 0) { const dot = el('i', 'dot'); dot.style.background = TYPES[V.points[pi].type][1]; dot.setAttribute('aria-hidden', 'true'); r.appendChild(dot); }
     r.onclick = () => seek(i, true);
     rows.appendChild(r);
   });
 }
 function render(scroll) {
-  const cur = LINES[st.line];
-  const toks = cur[1].split(' ');
-  const pi = pointOf(st.line), p = pi >= 0 ? POINTS[pi] : null;
+  if (!V || V.free) return;
+  const cur = V.lines[st.line], toks = cur[1].split(' ');
+  const pi = pointOf(st.line), p = pi >= 0 ? V.points[pi] : null;
   let from = -1, len = 0;
   if (p) {
     const pt = p.phrase.split(' ').map(key); len = pt.length;
@@ -317,17 +357,16 @@ function render(scroll) {
   const words = $('words'); words.textContent = '';
   toks.forEach((t, idx) => {
     const k = key(t), inP = from >= 0 && idx >= from && idx < from + len;
-    const b = el('button', 'w' + (st.saved[k] ? ' saved' : '') + (st.mode === 'word' && st.word === k ? ' on' : ''), t);
-    if (inP) { b.style.background = TYPES[p.type][1] + '33'; b.style.borderRadius = idx === from ? '10px 0 0 10px' : (idx === from + len - 1 ? '0 10px 10px 0' : '0'); if (len === 1) b.style.borderRadius = '10px'; }
+    const b = el('button', 'w' + (isSaved(k) ? ' saved' : '') + (st.mode === 'word' && st.word === k ? ' on' : ''), t);
+    if (inP) { b.style.background = TYPES[p.type][1] + '33'; b.style.borderRadius = len === 1 ? '10px' : idx === from ? '10px 0 0 10px' : idx === from + len - 1 ? '0 10px 10px 0' : '0'; }
     b.onclick = () => { pause(); st.mode = 'word'; st.point = null; st.word = st.word === k ? null : k; render(); };
     words.appendChild(b);
   });
   $('es').textContent = cur[2];
-  const chip = $('chip');
-  chip.hidden = !p;
+  const chip = $('chip'); chip.hidden = !p;
   if (p) { chip.textContent = TYPES[p.type][0] + ': ' + p.phrase.toLowerCase(); chip.style.borderColor = TYPES[p.type][1]; chip.style.color = TYPES[p.type][1]; }
   $('count').textContent = savedKeys().length;
-  LINES.forEach((l, i) => { $('row' + i).className = 'row' + (i === st.line ? ' on' : ''); });
+  V.lines.forEach((l, i) => { $('row' + i).className = 'row' + (i === st.line ? ' on' : ''); });
   if (scroll) { try { $('row' + st.line).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }
   renderSheet();
 }
@@ -349,34 +388,35 @@ function renderSheet() {
     main.className = 'btn fill'; return;
   }
   if (st.mode === 'point' && st.point != null) {
-    const p = POINTS[st.point], s = !!st.saved['p:' + st.point];
+    const p = V.points[st.point];
     sheet.hidden = false;
     $('sWord').textContent = p.phrase.toLowerCase(); lab.textContent = TYPES[p.type][0]; lab.style.color = TYPES[p.type][1];
     $('sEs').textContent = p.es; $('sNote').textContent = p.note;
     ex.hidden = false; ex.textContent = ''; ex.appendChild(el('b', '', p.ex)); ex.appendChild(el('span', '', p.exEs));
     main.textContent = 'Continuar vídeo'; main.className = 'btn fill';
-    alt.hidden = false; alt.textContent = s ? 'Guardada · quitar' : 'Guardar para repasar';
+    alt.hidden = false; alt.textContent = isSaved('p:' + st.point) ? 'Guardada · quitar' : 'Guardar para repasar';
     return;
   }
-  const d = st.word && DICT[st.word];
+  const d = st.mode === 'word' && st.word && V.dict[st.word];
   sheet.hidden = !d;
   if (!d) return;
   $('sWord').textContent = st.word; lab.textContent = d[0];
   $('sEs').textContent = d[1]; $('sNote').textContent = d[2] || '';
-  const s = !!st.saved[st.word];
+  const s = isSaved(st.word);
   main.textContent = s ? 'Guardada · quitar' : 'Guardar palabra';
   main.className = 'btn ' + (s ? 'ghost' : 'fill');
 }
 function openPoint(i) { pause(); st.mode = 'point'; st.point = i; st.word = null; render(); }
+function toggleSave(k) { st.saved[sk(k)] = !st.saved[sk(k)]; store.set('ye-saved', st.saved); render(); }
 
 $('chip').onclick = () => openPoint(pointOf(st.line));
 $('repeat').onclick = () => seek(st.line, true);
-$('slow').onclick = () => { slow = !slow; try { if (ready) player.setPlaybackRate(slow ? 0.75 : 1); } catch (e) {} $('slow').textContent = slow ? 'Velocidad normal' : 'Más lento'; $('slow').setAttribute('aria-pressed', slow); };
+$('slow').onclick = () => { slow = !slow; try { if (ready) player.setPlaybackRate(slow ? 0.75 : 1); } catch (e) {} $('slow').textContent = slow ? 'Normal' : 'Más lento'; $('slow').setAttribute('aria-pressed', slow); };
 $('learn').onclick = () => { st.learn = !st.learn; $('learn').textContent = st.learn ? 'Pausas: sí' : 'Pausas: no'; $('learn').setAttribute('aria-pressed', st.learn); };
-$('sSay').onclick = () => say(st.mode === 'quiz' ? entry(st.quiz[st.qi]).title : st.mode === 'point' ? POINTS[st.point].ex : st.word);
+$('sSay').onclick = () => say(st.mode === 'quiz' ? entry(st.quiz[st.qi]).title : st.mode === 'point' ? V.points[st.point].ex : st.word);
 $('sClose').onclick = () => { st.word = null; st.point = null; st.mode = 'word'; render(); };
 $('practice').onclick = () => { pause(); st.mode = 'quiz'; st.word = null; st.point = null; st.quiz = savedKeys(); st.qi = 0; st.shown = false; render(); };
-$('sAlt').onclick = () => { const k = 'p:' + st.point; st.saved[k] = !st.saved[k]; persist(); render(); };
+$('sAlt').onclick = () => toggleSave('p:' + st.point);
 $('sMain').onclick = () => {
   if (st.mode === 'quiz') {
     if (!st.quiz.length) st.mode = 'word';
@@ -386,77 +426,90 @@ $('sMain').onclick = () => {
     render(); return;
   }
   if (st.mode === 'point') { st.mode = 'word'; st.point = null; render(); play(); return; }
-  st.saved[st.word] = !st.saved[st.word]; persist(); render();
+  toggleSave(st.word);
 };
-
 function tick() {
-  if (!ready || st.word || st.mode !== 'word') return;
+  if (!ready || !V || V.free || st.word || st.mode !== 'word') return;
   let t = 0;
   try { if (player.getPlayerState() !== 1) return; t = player.getCurrentTime(); } catch (e) { return; }
-  const end = st.line + 1 < LINES.length ? LINES[st.line + 1][0] : CLIP_END - 0.5;
+  const L = V.lines, end = st.line + 1 < L.length ? L[st.line + 1][0] : V.end - 0.5;
   const pi = pointOf(st.line);
   if (st.learn && pi >= 0 && !st.done[st.line] && t >= end - 0.25 && t < end + 1.5) { st.done[st.line] = true; openPoint(pi); return; }
   let i = 0;
-  for (let j = 0; j < LINES.length; j++) if (t >= LINES[j][0] - 0.1) i = j;
+  for (let j = 0; j < L.length; j++) if (t >= L[j][0] - 0.1) i = j;
   if (i !== st.line) { st.line = i; render(true); }
 }
-window.onYouTubeIframeAPIReady = () => {
-  player = new YT.Player('player', {
-    videoId: VIDEO_ID,
-    playerVars: { playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 0 },
-    events: { onReady: () => { ready = true; }, onStateChange: (e) => { if (e.data === 0 && st.mode === 'word') openQuiz(); } }
-  });
-};
-const QUIZ = [
-  { q: 'Completa: "Today we ___ on an exciting journey."', o: ['embark', 'board', 'begin'], a: 0, why: '"Embark on" = emprender. "Begin" no lleva "on".' },
-  { q: 'Completa: "Marvel ___ the engineering genius of Tower Bridge."', o: ['with', 'at', 'of'], a: 1, why: 'Se dice "marvel at", igual que "look at".' },
-  { q: '¿Qué significa "steeped in history"?', o: ['Cargado de historia', 'Sin historia', 'Con una historia triste'], a: 0, why: '"Steeped in" = impregnado de algo desde hace mucho tiempo.' },
-  { q: 'Completa: "No trip to London is complete without ___ Buckingham Palace."', o: ['to visit', 'visit', 'visiting'], a: 2, why: 'Después de una preposición como "without" el verbo va en -ing.' },
-  { q: 'Completa: "The British Museum is home ___ over 8 million artifacts."', o: ['of', 'to', 'for'], a: 1, why: 'La expresión es "be home to".' },
-  { q: 'Según el vídeo, ¿dónde está instalada la Tate Modern?', o: ['En un antiguo palacio', 'En una antigua central eléctrica', 'En una estación de tren'], a: 1, why: 'Dice "housed in a former power station".' },
-  { q: 'Completa: "All washed ___ with a steaming cup of tea."', o: ['down', 'up', 'off'], a: 0, why: '"Wash down" = acompañar la comida con una bebida. "Wash up" es fregar los platos.' },
-  { q: 'Para subirte a un autobús dices "hop ___".', o: ['up', 'in', 'on'], a: 2, why: '"Hop on" para subir y "hop off" para bajar.' },
-  { q: 'Completa: "Don\'t forget ___ an umbrella."', o: ['packing', 'to pack', 'pack'], a: 1, why: '"Forget to" + infinitivo = olvidar hacer algo pendiente.' },
-  { q: '¿Qué significa "rain or shine"?', o: ['Cuando deja de llover', 'Lluvia con sol', 'Llueva o haga sol'], a: 2, why: 'También se usa como "pase lo que pase".' }
-];
+
+/* Quiz */
 const qz = { i: 0, pick: null, score: 0, wrong: [], stage: 'intro' };
-function openQuiz() { pause(); qz.i = 0; qz.pick = null; qz.score = 0; qz.wrong = []; qz.stage = 'intro'; st.mode = 'test'; $('sheet').hidden = true; $('quiz').hidden = false; drawQuiz(); }
-function closeQuiz() { $('quiz').hidden = true; st.mode = 'word'; render(); }
+function openQuiz() { if (!V || !V.quiz.length) return; pause(); Object.assign(qz, { i: 0, pick: null, score: 0, wrong: [], stage: 'intro' }); st.mode = 'test'; $('sheet').hidden = true; $('quiz').hidden = false; drawQuiz(); }
+function closeQuiz() { $('quiz').hidden = true; st.mode = 'word'; st.word = null; st.point = null; render(); }
 function drawQuiz() {
-  const box = $('qbody'); box.textContent = '';
+  const Q = V.quiz, box = $('qbody'); box.textContent = '';
   const add = (tag, cls, text) => { const e = el(tag, cls, text); box.appendChild(e); return e; };
   if (qz.stage === 'intro') {
     add('h2', 'qtitle', 'Comprueba lo aprendido');
-    add('p', 'qtext', QUIZ.length + ' preguntas sobre las construcciones y el contenido del vídeo.');
+    add('p', 'qtext', Q.length + ' preguntas sobre las construcciones y el contenido del vídeo. Puedes hacerlo aunque no lo hayas terminado.');
     add('button', 'btn fill qbtn', 'Empezar').onclick = () => { qz.stage = 'ask'; drawQuiz(); };
     add('button', 'btn ghost qbtn', 'Volver al vídeo').onclick = closeQuiz;
     return;
   }
   if (qz.stage === 'end') {
-    add('h2', 'qtitle', qz.score + ' de ' + QUIZ.length + ' correctas');
-    add('p', 'qtext', qz.score === QUIZ.length ? 'Todo bien. Has asimilado las construcciones del vídeo.' : 'Repasa estas y vuelve a intentarlo:');
-    qz.wrong.forEach((k) => { const c = add('div', 'ex'); c.appendChild(el('b', '', QUIZ[k].o[QUIZ[k].a])); c.appendChild(el('span', '', QUIZ[k].why)); });
+    add('h2', 'qtitle', qz.score + ' de ' + Q.length + ' correctas');
+    add('p', 'qtext', qz.score === Q.length ? 'Todo bien. Has asimilado las construcciones del vídeo.' : 'Repasa estas y vuelve a intentarlo:');
+    qz.wrong.forEach((k) => { const c = add('div', 'ex'); c.appendChild(el('b', '', Q[k].o[Q[k].a])); c.appendChild(el('span', '', Q[k].why)); });
     add('button', 'btn fill qbtn', 'Repetir el quiz').onclick = openQuiz;
     add('button', 'btn ghost qbtn', 'Volver al vídeo').onclick = closeQuiz;
+    add('button', 'btn ghost qbtn', 'Elegir otro vídeo').onclick = () => { location.hash = 'home'; };
     return;
   }
-  const q = QUIZ[qz.i], done = qz.pick != null;
-  add('p', 'qstep', 'Pregunta ' + (qz.i + 1) + ' de ' + QUIZ.length);
+  const q = Q[qz.i], done = qz.pick != null;
+  add('p', 'qstep', 'Pregunta ' + (qz.i + 1) + ' de ' + Q.length);
   add('h2', 'qtitle', q.q);
   q.o.forEach((text, k) => {
     const b = add('button', 'opt' + (done && k === q.a ? ' ok' : '') + (done && k === qz.pick && k !== q.a ? ' bad' : ''), text);
     b.disabled = done;
-    b.onclick = () => { qz.pick = k; if (k === q.a) qz.score++; else qz.wrong.push(qz.i); drawQuiz(); };
+    b.onclick = () => { qz.pick = k; const ok = k === q.a; if (ok) qz.score++; else qz.wrong.push(qz.i); beep(ok); drawQuiz(); };
   });
   if (done) {
     const ok = qz.pick === q.a;
     const c = add('div', 'ex'); c.appendChild(el('b', '', ok ? 'Correcto' : 'No es correcto. La respuesta es: ' + q.o[q.a])); c.appendChild(el('span', '', q.why));
-    add('button', 'btn fill qbtn', qz.i + 1 < QUIZ.length ? 'Siguiente' : 'Ver resultado').onclick = () => { if (qz.i + 1 < QUIZ.length) { qz.i++; qz.pick = null; } else qz.stage = 'end'; drawQuiz(); };
+    add('button', 'btn fill qbtn', qz.i + 1 < Q.length ? 'Siguiente' : 'Ver resultado').onclick = () => { if (qz.i + 1 < Q.length) { qz.i++; qz.pick = null; } else qz.stage = 'end'; drawQuiz(); };
   }
 }
-$('quizOpen').onclick = openQuiz;
-$('qClose').onclick = closeQuiz;
-buildRows(); render();
+$('quizOpen').onclick = openQuiz; $('quizTop').onclick = openQuiz; $('qClose').onclick = closeQuiz;
+
+/* Tutorial */
+let ti = 0;
+function drawTour() {
+  $('tNum').textContent = ti + 1; $('tTitle').textContent = TOUR[ti][0]; $('tText').textContent = TOUR[ti][1];
+  const d = $('tDots'); d.textContent = ''; TOUR.forEach((x, i) => d.appendChild(el('i', i <= ti ? 'on' : '')));
+  $('tNext').textContent = ti + 1 < TOUR.length ? 'Siguiente' : 'Empezar';
+  $('tSkip').hidden = ti + 1 === TOUR.length;
+}
+function openTour() { ti = 0; $('tour').hidden = false; drawTour(); }
+function closeTour() { $('tour').hidden = true; store.set('ye-tour', 1); }
+$('tourOpen').onclick = openTour; $('tSkip').onclick = closeTour;
+$('tNext').onclick = () => { if (ti + 1 < TOUR.length) { ti++; drawTour(); } else closeTour(); };
+
+/* Menú */
+$('back').onclick = () => { location.hash = 'home'; };
+$('freeBack').onclick = () => { location.hash = 'home'; };
+$('pasteForm').onsubmit = (e) => {
+  e.preventDefault();
+  const v = $('url').value.trim();
+  const m = v.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/) || v.match(/^([A-Za-z0-9_-]{11})$/);
+  const msg = $('pasteMsg');
+  if (!m) { msg.textContent = 'No reconozco ese enlace. Pega la dirección completa de un vídeo de YouTube.'; msg.className = 'err'; return; }
+  msg.textContent = 'Los vídeos pegados se ven con el reproductor, pero todavía sin subtítulos interactivos.'; msg.className = '';
+  const c = CATALOG.find((x) => x.yt === m[1]);
+  location.hash = c ? c.id : 'yt-' + m[1];
+};
+
+buildHome();
+window.addEventListener('hashchange', route);
+route();
+if (!store.get('ye-tour', 0)) openTour();
 setInterval(tick, 150);
 const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
 </script>
