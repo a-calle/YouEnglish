@@ -30,7 +30,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .w.on{background:var(--accent);color:var(--on);box-shadow:none}
 .es{font-size:15px;color:var(--muted);padding:0 6px;min-height:20px}
 .ctrl{display:flex;gap:8px;padding-top:4px}
-.btn{flex:1;height:44px;border-radius:12px;font-size:14px;font-weight:600}
+.btn{flex:1;height:44px;border-radius:12px;font-size:13px;font-weight:600;padding:0 4px}
 .ghost{border:1px solid var(--line)}
 .fill{background:var(--accent);color:var(--on)}
 .list{flex:1;padding:8px 16px 120px;display:flex;flex-direction:column;gap:4px}
@@ -55,7 +55,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <main class="app">
   <div class="stick">
     <header class="top">
-      <div><h1>En la cafetería</h1><p>Nivel A2 · 1 min 32 s</p></div>
+      <div><h1>Un día en Londres</h1><p>Viajes · Nivel B1-B2 · clip de 58 s</p></div>
       <div class="count" aria-live="polite">
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFC83D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
         <b id="count">0</b><span>guardadas</span>
@@ -68,6 +68,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <div class="es" id="es"></div>
       <div class="ctrl">
         <button class="btn ghost" id="repeat">Repetir frase</button>
+        <button class="btn ghost" id="slow" aria-pressed="false">Más lento</button>
         <button class="btn fill" id="practice">Practicar palabras</button>
       </div>
     </section>
@@ -76,7 +77,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <section class="list">
     <h2>TRANSCRIPCIÓN</h2>
     <div id="rows" style="display:flex;flex-direction:column;gap:4px"></div>
-    <p class="credit">Vídeo: «02 At the Coffee Shop | English Conversation A2», del canal <a href="https://www.youtube.com/watch?v=YucJm9jrmG0">Learn English Day by Day</a>, con licencia Creative Commons Atribución. Reproducido con el reproductor oficial de YouTube. Los tiempos de los subtítulos son aproximados.</p>
+    <p class="credit">Vídeo: «Perfect London Travel Guide (1 Day Itinerary 2024)», del canal <a href="https://www.youtube.com/watch?v=-cDPA64l5LM">Vivid Voyages Quests</a>, con licencia Creative Commons Atribución. Reproducido con el reproductor oficial de YouTube. Los tiempos de los subtítulos son aproximados.</p>
   </section>
 
   <aside class="sheet" id="sheet" hidden aria-live="polite">
@@ -92,80 +93,66 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </main>
 
 <script>
-const VIDEO_ID = 'YucJm9jrmG0';
+const VIDEO_ID = '-cDPA64l5LM';
+const CLIP_END = 58;
 const LINES = [
-  [6.0, 'Good afternoon. Welcome to Cozy Cafe.', 'Buenas tardes. Bienvenida a Cozy Cafe.'],
-  [8.5, 'What can I get for you today?', '¿Qué le pongo hoy?'],
-  [12.0, "Hi, I'm not sure yet.", 'Hola, todavía no estoy segura.'],
-  [14.5, 'Can I take a look at the menu first?', '¿Puedo echar un vistazo a la carta primero?'],
-  [19.0, 'Of course. Here you go.', 'Por supuesto. Aquí tiene.'],
-  [21.5, 'We have hot and iced coffee, tea, and fresh juice.', 'Tenemos café caliente y con hielo, té y zumo natural.'],
-  [27.0, 'Thanks. What do you recommend?', 'Gracias. ¿Qué me recomienda?'],
-  [31.0, 'Our caramel latte is very popular.', 'Nuestro latte de caramelo gusta mucho.'],
-  [34.0, "It's sweet and creamy.", 'Es dulce y cremoso.'],
-  [36.0, "That sounds nice. I'll have one caramel latte, please.", 'Suena bien. Tomaré un latte de caramelo, por favor.'],
-  [40.5, 'Hot or iced?', '¿Caliente o con hielo?'],
-  [42.0, "Iced, please. It's a bit hot today.", 'Con hielo, por favor. Hoy hace un poco de calor.'],
-  [46.0, 'Good choice. Would you like anything to eat with that?', 'Buena elección. ¿Quiere algo de comer para acompañar?'],
-  [50.5, 'Hmm. What kind of cakes do you have?', 'Mmm. ¿Qué tipo de tartas tienen?'],
-  [55.0, 'We have chocolate cake, banana bread, and blueberry muffins.', 'Tenemos tarta de chocolate, bizcocho de plátano y magdalenas de arándanos.'],
-  [60.0, "I'll take a slice of banana bread.", 'Me llevo una porción de bizcocho de plátano.'],
-  [63.0, 'Great. For here or to go?', 'Genial. ¿Para tomar aquí o para llevar?'],
-  [66.0, "I'll eat here.", 'Comeré aquí.'],
-  [68.0, 'Perfect. Your total is $7.25.', 'Perfecto. El total son 7,25 dólares.'],
-  [73.0, 'Here you are.', 'Aquí tiene.'],
-  [75.0, 'Thank you. Your order will be ready in a few minutes.', 'Gracias. Su pedido estará listo en unos minutos.'],
-  [79.5, 'Please take a seat.', 'Tome asiento, por favor.'],
-  [81.5, 'Thanks a lot.', 'Muchas gracias.'],
-  [84.0, 'It smells really good in here.', 'Huele muy bien aquí dentro.'],
-  [87.0, 'Yes, we bake everything fresh every morning.', 'Sí, lo horneamos todo cada mañana.']
+  [0.0, 'Welcome to Vivid Voyages Quests. My name is Luca,', 'Bienvenidos a Vivid Voyages Quests. Me llamo Luca,'],
+  [3.5, 'and today we embark on an exciting journey to explore the vibrant city of London.', 'y hoy emprendemos un emocionante viaje para explorar la vibrante ciudad de Londres.'],
+  [9.0, 'Our adventure begins at the historic Tower of London,', 'Nuestra aventura empieza en la histórica Torre de Londres,'],
+  [12.5, 'a UNESCO World Heritage Site steeped in history.', 'Patrimonio de la Humanidad de la UNESCO y cargada de historia.'],
+  [17.0, "Explore the medieval castle's formidable walls", 'Explora las imponentes murallas del castillo medieval'],
+  [20.5, 'and discover the Crown Jewels, including the stunning Imperial State Crown.', 'y descubre las Joyas de la Corona, incluida la deslumbrante Corona Imperial del Estado.'],
+  [25.5, "Let's now take a leisurely stroll along the River Thames.", 'Demos ahora un paseo tranquilo junto al río Támesis.'],
+  [29.0, 'Marvel at the engineering genius of Tower Bridge', 'Maravíllate con el ingenio de la ingeniería del Tower Bridge'],
+  [32.0, "and hop aboard a river cruise to enjoy panoramic views of London's skyline", 'y súbete a un crucero por el río para disfrutar de vistas panorámicas del perfil de Londres'],
+  [37.0, 'and famous landmarks like the Houses of Parliament and Big Ben.', 'y de monumentos famosos como el Parlamento y el Big Ben.'],
+  [41.5, 'No trip to London is complete without visiting Buckingham Palace,', 'Ningún viaje a Londres está completo sin visitar el Palacio de Buckingham,'],
+  [46.0, 'the official residence of the British monarch.', 'la residencia oficial del monarca británico.'],
+  [49.5, 'Witness the impressive Changing of the Guard ceremony,', 'Presencia la impresionante ceremonia del Cambio de Guardia,'],
+  [53.5, 'where impeccably dressed soldiers perform a ceremonial handover.', 'en la que soldados impecablemente vestidos realizan un relevo ceremonial.']
 ];
 const DICT = {
-  'good': ['/ɡʊd/', 'bueno, buen'], 'afternoon': ['/ˌæftərˈnuːn/', 'tarde', '"Good afternoon" se dice desde el mediodía hasta las 6 más o menos.'],
-  'welcome': ['/ˈwelkəm/', 'bienvenido'], 'to': ['/tuː/', 'a, para', '"To go" junto significa "para llevar".'],
-  'cozy': ['/ˈkoʊzi/', 'acogedor'], 'cafe': ['/kæˈfeɪ/', 'cafetería', 'Falso amigo: el café que se bebe es "coffee".'],
-  'what': ['/wʌt/', 'qué'], 'can': ['/kæn/', 'poder', '"Can I…?" es la forma habitual de pedir algo.'],
-  'i': ['/aɪ/', 'yo', 'Siempre se escribe en mayúscula.'], 'get': ['/ɡet/', 'conseguir, traer', '"What can I get for you?" = "¿Qué le pongo?".'],
-  'for': ['/fɔːr/', 'para, por'], 'you': ['/juː/', 'tú, usted', 'Sirve igual para trato formal e informal.'],
-  'today': ['/təˈdeɪ/', 'hoy'], 'hi': ['/haɪ/', 'hola'], "i'm": ['/aɪm/', 'yo soy, yo estoy', 'Contracción de "I am".'],
-  'not': ['/nɑːt/', 'no'], 'sure': ['/ʃʊr/', 'seguro', 'Se pronuncia con "sh", no con "s".'], 'yet': ['/jet/', 'todavía', 'Va al final en frases negativas.'],
-  'take': ['/teɪk/', 'tomar, coger', '"Take a look" = echar un vistazo. "Take a seat" = sentarse.'], 'a': ['/ə/', 'un, una'],
-  'look': ['/lʊk/', 'mirada, mirar'], 'at': ['/æt/', 'a, en'], 'the': ['/ðə/', 'el, la, los, las'],
-  'menu': ['/ˈmenjuː/', 'carta', 'En inglés es la carta entera, no el "menú del día".'], 'first': ['/fɜːrst/', 'primero'],
-  'of': ['/əv/', 'de', 'La "f" suena como "v".'], 'course': ['/kɔːrs/', 'curso', '"Of course" = por supuesto.'],
-  'here': ['/hɪr/', 'aquí', '"Here you go" y "Here you are" = "Aquí tiene".'], 'go': ['/ɡoʊ/', 'ir', '"To go" = para llevar.'],
-  'we': ['/wiː/', 'nosotros'], 'have': ['/hæv/', 'tener', '"I\'ll have…" es la forma natural de pedir: "tomaré…".'],
-  'hot': ['/hɑːt/', 'caliente; caluroso'], 'and': ['/ænd/', 'y'], 'iced': ['/aɪst/', 'con hielo', 'La "d" final suena como "t".'],
-  'coffee': ['/ˈkɔːfi/', 'café', 'El acento va en la primera sílaba.'], 'tea': ['/tiː/', 'té'], 'fresh': ['/freʃ/', 'fresco, recién hecho'],
-  'juice': ['/dʒuːs/', 'zumo'], 'thanks': ['/θæŋks/', 'gracias', 'La "th" se pronuncia con la lengua entre los dientes.'],
-  'do': ['/duː/', 'hacer; auxiliar de pregunta', 'Aquí no se traduce: solo marca que es una pregunta.'],
-  'recommend': ['/ˌrekəˈmend/', 'recomendar', 'Se escribe con una "c" y doble "m".'], 'our': ['/ˈaʊər/', 'nuestro'],
-  'caramel': ['/ˈkærəməl/', 'caramelo'], 'latte': ['/ˈlɑːteɪ/', 'café con leche'], 'is': ['/ɪz/', 'es, está'], 'very': ['/ˈveri/', 'muy'],
-  'popular': ['/ˈpɑːpjələr/', 'popular', 'El acento va en la primera sílaba.'], "it's": ['/ɪts/', 'es, está', 'Contracción de "it is". Para el tiempo: "it\'s hot" = hace calor.'],
-  'sweet': ['/swiːt/', 'dulce'], 'creamy': ['/ˈkriːmi/', 'cremoso'], 'that': ['/ðæt/', 'eso'],
-  'sounds': ['/saʊndz/', 'suena', '"That sounds nice" = "suena bien".'], 'nice': ['/naɪs/', 'agradable, bien'],
-  "i'll": ['/aɪl/', 'yo (futuro)', 'Contracción de "I will". Se usa al decidir algo en el momento.'], 'one': ['/wʌn/', 'uno'],
-  'please': ['/pliːz/', 'por favor', 'Se usa mucho más que en español.'], 'or': ['/ɔːr/', 'o'], 'bit': ['/bɪt/', 'poco', '"A bit" = un poco.'],
-  'choice': ['/tʃɔɪs/', 'elección'], 'would': ['/wʊd/', 'auxiliar condicional', 'La "l" es muda. "Would you like…?" = "¿Quiere…?".'],
-  'like': ['/laɪk/', 'gustar', 'Con "would" pasa a significar "querer".'], 'anything': ['/ˈeniθɪŋ/', 'algo, cualquier cosa'],
-  'eat': ['/iːt/', 'comer'], 'with': ['/wɪð/', 'con'], 'hmm': ['/hm/', 'mmm'], 'kind': ['/kaɪnd/', 'tipo, clase', '"What kind of…?" = "¿Qué tipo de…?".'],
-  'cakes': ['/keɪks/', 'tartas, pasteles'], 'chocolate': ['/ˈtʃɔːklət/', 'chocolate', 'Solo dos sílabas: "chok-let".'], 'cake': ['/keɪk/', 'tarta, pastel'],
-  'banana': ['/bəˈnænə/', 'plátano'], 'bread': ['/bred/', 'pan', '"Banana bread" es un bizcocho de plátano.'], 'blueberry': ['/ˈbluːberi/', 'arándano'],
-  'muffins': ['/ˈmʌfɪnz/', 'magdalenas'], 'slice': ['/slaɪs/', 'porción, rebanada'], 'great': ['/ɡreɪt/', 'genial'],
-  'perfect': ['/ˈpɜːrfɪkt/', 'perfecto'], 'your': ['/jɔːr/', 'tu, su'], 'total': ['/ˈtoʊtl/', 'total'],
-  '$7.25': ['seven twenty-five', '7,25 dólares', 'Los precios se leen sin decir "dollars": "seven twenty-five".'], 'are': ['/ɑːr/', 'eres, estás, son'],
-  'thank': ['/θæŋk/', 'agradecer', '"Thank you" = gracias.'], 'order': ['/ˈɔːrdər/', 'pedido'], 'will': ['/wɪl/', 'auxiliar de futuro'],
-  'be': ['/biː/', 'ser, estar'], 'ready': ['/ˈredi/', 'listo'], 'in': ['/ɪn/', 'en, dentro de'], 'few': ['/fjuː/', 'pocos', '"A few" = unos cuantos.'],
-  'minutes': ['/ˈmɪnɪts/', 'minutos', 'Se pronuncia "mí-nits".'], 'seat': ['/siːt/', 'asiento'], 'lot': ['/lɑːt/', 'mucho', '"Thanks a lot" = muchas gracias.'],
-  'smells': ['/smelz/', 'huele'], 'really': ['/ˈriːəli/', 'realmente, muy'], 'yes': ['/jes/', 'sí'], 'bake': ['/beɪk/', 'hornear'],
-  'everything': ['/ˈevriθɪŋ/', 'todo'], 'every': ['/ˈevri/', 'cada'], 'morning': ['/ˈmɔːrnɪŋ/', 'mañana']
+  'welcome': ['/ˈwelkəm/', 'bienvenido'], 'to': ['/tuː/', 'a, para'], 'vivid': ['/ˈvɪvɪd/', 'vívido, intenso', 'Aquí forma parte del nombre del canal.'],
+  'voyages': ['/ˈvɔɪɪdʒɪz/', 'travesías, viajes largos', 'Más literario que "trips".'], 'quests': ['/kwests/', 'búsquedas, misiones'],
+  'my': ['/maɪ/', 'mi'], 'name': ['/neɪm/', 'nombre', '"My name is…" = "Me llamo…".'], 'is': ['/ɪz/', 'es, está'], 'luca': ['/ˈluːkə/', 'Luca (nombre propio)'],
+  'and': ['/ænd/', 'y'], 'today': ['/təˈdeɪ/', 'hoy'], 'we': ['/wiː/', 'nosotros'],
+  'embark': ['/ɪmˈbɑːrk/', 'embarcarse, emprender', 'Va con "on": "embark on a journey".'], 'on': ['/ɑːn/', 'en, sobre'], 'an': ['/ən/', 'un, una', 'Se usa "an" delante de sonido vocálico: "an exciting journey".'],
+  'exciting': ['/ɪkˈsaɪtɪŋ/', 'emocionante', 'Falso amigo: no significa "excitante".'], 'journey': ['/ˈdʒɜːrni/', 'viaje, trayecto', '"Journey" es el recorrido; "trip" es el viaje completo de ida y vuelta.'],
+  'explore': ['/ɪkˈsplɔːr/', 'explorar'], 'the': ['/ðə/', 'el, la, los, las'], 'vibrant': ['/ˈvaɪbrənt/', 'vibrante, lleno de vida'],
+  'city': ['/ˈsɪti/', 'ciudad'], 'of': ['/əv/', 'de', 'La "f" suena como "v".'], 'london': ['/ˈlʌndən/', 'Londres', 'Se pronuncia "lán-den".'],
+  'our': ['/ˈaʊər/', 'nuestro'], 'adventure': ['/ədˈventʃər/', 'aventura'], 'begins': ['/bɪˈɡɪnz/', 'empieza'], 'at': ['/æt/', 'en'],
+  'historic': ['/hɪˈstɔːrɪk/', 'histórico (de importancia histórica)', '"Historic" = importante en la historia; "historical" = relativo a la historia.'],
+  'tower': ['/ˈtaʊər/', 'torre'], 'a': ['/ə/', 'un, una'], 'unesco': ['/juːˈneskoʊ/', 'UNESCO'], 'world': ['/wɜːrld/', 'mundo'],
+  'heritage': ['/ˈherɪtɪdʒ/', 'patrimonio', '"World Heritage Site" = Patrimonio de la Humanidad.'], 'site': ['/saɪt/', 'lugar, sitio'],
+  'steeped': ['/stiːpt/', 'impregnado', '"Steeped in history" = cargado de historia.'], 'in': ['/ɪn/', 'en'], 'history': ['/ˈhɪstəri/', 'historia', 'Para un cuento se usa "story", no "history".'],
+  'medieval': ['/ˌmediˈiːvl/', 'medieval'], "castle's": ['/ˈkæslz/', 'del castillo', 'La "t" de "castle" es muda. El \'s indica posesión.'],
+  'formidable': ['/ˈfɔːrmɪdəbl/', 'imponente', 'Falso amigo: en inglés es "que impone respeto", no "estupendo".'], 'walls': ['/wɔːlz/', 'murallas, muros'],
+  'discover': ['/dɪˈskʌvər/', 'descubrir'], 'crown': ['/kraʊn/', 'corona'], 'jewels': ['/ˈdʒuːəlz/', 'joyas'], 'including': ['/ɪnˈkluːdɪŋ/', 'incluyendo'],
+  'stunning': ['/ˈstʌnɪŋ/', 'deslumbrante, impresionante'], 'imperial': ['/ɪmˈpɪriəl/', 'imperial'], 'state': ['/steɪt/', 'estado'],
+  "let's": ['/lets/', 'vamos a…', 'Contracción de "let us". Sirve para proponer algo.'], 'now': ['/naʊ/', 'ahora'],
+  'take': ['/teɪk/', 'tomar', '"Take a stroll" = dar un paseo.'], 'leisurely': ['/ˈliːʒərli/', 'tranquilo, sin prisa'], 'stroll': ['/stroʊl/', 'paseo'],
+  'along': ['/əˈlɔːŋ/', 'a lo largo de'], 'river': ['/ˈrɪvər/', 'río'], 'thames': ['/temz/', 'Támesis', 'Se pronuncia "temz": la "h" es muda.'],
+  'marvel': ['/ˈmɑːrvl/', 'maravillarse', 'Va con "at": "marvel at something".'], 'engineering': ['/ˌendʒɪˈnɪrɪŋ/', 'ingeniería'], 'genius': ['/ˈdʒiːniəs/', 'genio, genialidad'],
+  'bridge': ['/brɪdʒ/', 'puente'], 'hop': ['/hɑːp/', 'saltar', '"Hop aboard" o "hop on" = subirse a un transporte.'], 'aboard': ['/əˈbɔːrd/', 'a bordo'],
+  'cruise': ['/kruːz/', 'crucero'], 'enjoy': ['/ɪnˈdʒɔɪ/', 'disfrutar'], 'panoramic': ['/ˌpænəˈræmɪk/', 'panorámico'], 'views': ['/vjuːz/', 'vistas'],
+  "london's": ['/ˈlʌndənz/', 'de Londres', 'El \'s indica posesión.'], 'skyline': ['/ˈskaɪlaɪn/', 'perfil de la ciudad', 'La silueta de los edificios contra el cielo.'],
+  'famous': ['/ˈfeɪməs/', 'famoso'], 'landmarks': ['/ˈlændmɑːrks/', 'monumentos, lugares emblemáticos'], 'like': ['/laɪk/', 'como'],
+  'houses': ['/ˈhaʊzɪz/', 'casas, cámaras', '"Houses of Parliament" = el Parlamento británico.'], 'parliament': ['/ˈpɑːrləmənt/', 'parlamento', 'La "i" es muda.'],
+  'big': ['/bɪɡ/', 'grande'], 'ben': ['/ben/', 'Ben', '"Big Ben" es en realidad el nombre de la campana.'], 'no': ['/noʊ/', 'ningún, no'],
+  'trip': ['/trɪp/', 'viaje'], 'complete': ['/kəmˈpliːt/', 'completo'], 'without': ['/wɪˈðaʊt/', 'sin', 'Después va un verbo en -ing: "without visiting".'],
+  'visiting': ['/ˈvɪzɪtɪŋ/', 'visitar'], 'buckingham': ['/ˈbʌkɪŋəm/', 'Buckingham', 'La "h" es muda: "bá-king-am".'], 'palace': ['/ˈpæləs/', 'palacio'],
+  'official': ['/əˈfɪʃl/', 'oficial'], 'residence': ['/ˈrezɪdəns/', 'residencia'], 'british': ['/ˈbrɪtɪʃ/', 'británico'], 'monarch': ['/ˈmɑːnərk/', 'monarca', 'La "ch" suena como "k".'],
+  'witness': ['/ˈwɪtnəs/', 'presenciar; testigo'], 'impressive': ['/ɪmˈpresɪv/', 'impresionante'], 'changing': ['/ˈtʃeɪndʒɪŋ/', 'cambio', '"Changing of the Guard" = Cambio de Guardia.'],
+  'guard': ['/ɡɑːrd/', 'guardia', 'La "u" es muda.'], 'ceremony': ['/ˈserəmoʊni/', 'ceremonia'], 'where': ['/wer/', 'donde'],
+  'impeccably': ['/ɪmˈpekəbli/', 'impecablemente'], 'dressed': ['/drest/', 'vestido', 'La "-ed" final suena como "t".'], 'soldiers': ['/ˈsoʊldʒərz/', 'soldados'],
+  'perform': ['/pərˈfɔːrm/', 'realizar, ejecutar'], 'ceremonial': ['/ˌserəˈmoʊniəl/', 'ceremonial'], 'handover': ['/ˈhændoʊvər/', 'relevo, traspaso']
 };
 const $ = (id) => document.getElementById(id);
 const key = (t) => t.toLowerCase().replace(/[,?!]/g, '').replace(/\.$/, '');
 const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const st = { line: 0, word: null, saved: {}, mode: 'word', quiz: [], qi: 0, shown: false };
-try { st.saved = JSON.parse(localStorage.getItem('saved-words-v2') || '{}') || {}; } catch (e) {}
-const persist = () => { try { localStorage.setItem('saved-words-v2', JSON.stringify(st.saved)); } catch (e) {} };
+try { st.saved = JSON.parse(localStorage.getItem('saved-words-v3') || '{}') || {}; } catch (e) {}
+const persist = () => { try { localStorage.setItem('saved-words-v3', JSON.stringify(st.saved)); } catch (e) {} };
 const savedKeys = () => Object.keys(st.saved).filter((k) => st.saved[k] && DICT[k]);
 function say(text) {
   try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
@@ -229,6 +216,8 @@ function renderSheet() {
 }
 
 $('repeat').onclick = () => seek(st.line, true);
+let slow = false;
+$('slow').onclick = () => { slow = !slow; try { if (ready) player.setPlaybackRate(slow ? 0.75 : 1); } catch (e) {} $('slow').textContent = slow ? 'Velocidad normal' : 'Más lento'; $('slow').setAttribute('aria-pressed', slow); };
 $('sSay').onclick = () => say(st.mode === 'quiz' ? st.quiz[st.qi] : st.word);
 $('sClose').onclick = () => { st.word = null; st.mode = 'word'; render(); };
 $('practice').onclick = () => { pause(); st.mode = 'quiz'; st.word = null; st.quiz = savedKeys(); st.qi = 0; st.shown = false; render(); };
@@ -254,7 +243,7 @@ function tick() {
 window.onYouTubeIframeAPIReady = () => {
   player = new YT.Player('player', {
     videoId: VIDEO_ID,
-    playerVars: { playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 0 },
+    playerVars: { playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 0, end: CLIP_END },
     events: { onReady: () => { ready = true; } }
   });
 };
